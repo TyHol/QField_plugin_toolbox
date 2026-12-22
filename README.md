@@ -1,6 +1,6 @@
 # Plugin Toolbox — QField Plugin
 
-Share your installed QField plugins with people nearby, install plugins from a zip even without signal, and check installed plugins for updates.
+Share your installed QField plugins with people nearby, install plugins from a zip even without signal, check installed plugins for updates, and switch plugins on or off, open their settings or uninstall them.
 
 Tested with QField 4.4.1 on Android.
 
@@ -18,10 +18,14 @@ Then switch **Plugin Toolbox** on in the plugin list. A toolbox button appears o
 
 ## Features
 
-The dialog lists the installed plugins with their version and author. Each one has these buttons:
+The dialog lists the installed plugins with their version and author. Each one has a switch and these buttons:
 
 - **Send zip…** zips the plugin and opens the share sheet: **Quick Share** (works without signal), Bluetooth, WhatsApp, email… The zip is named after the plugin's folder, so installing it on the other phone gives the same plugin (a later copy replaces the earlier one).
 - **QR link…** shows the plugin's download link as a QR code. Someone with signal scans it in QField: **Settings → Plugins → Install plugin from URL → QR icon**. For plugins on GitHub the link is the zip of the latest release (it is looked up when you open the dialog with signal, or comes from the last update check). Otherwise type or paste the link; **Check link** tests it, and a checked or typed link is remembered.
+- **The switch** turns the plugin on or off, as in QField's plugin list. QField may ask whether to allow a plugin the first time it is switched on.
+- **⋮** opens a menu:
+  - **Plugin settings…** opens the plugin's own settings, if it has any. It is greyed out while the plugin is off.
+  - **Uninstall…** deletes the plugin from the phone, after asking. Its settings stay in QField, so they come back if it is installed again.
 - **Update to …** appears after **Check for updates** when a newer version exists.
 
 At the bottom:
@@ -42,6 +46,7 @@ Send Plugin Toolbox itself the same way, so they can install the next plugins wi
 
 ## Known limitations
 
+- Plugin Toolbox has no switch or **⋮** menu for itself, since it would be unloaded while its own code runs. Switch it off or remove it in QField's plugin list.
 - Plugin Toolbox can't replace itself from a zip while it runs. Install a new copy with QField's own *Install plugin from ZIP*, or update it with **Check for updates**. During an update it switches off while it is replaced; if it doesn't come back, switch it on in QField's plugin list.
 - QField may refuse a zip of a plugin that is in its own plugin list. It wants those installed from the list.
 - Update checks only see GitHub releases (not development builds), and GitHub allows about 60 checks an hour without signing in.

@@ -108,8 +108,9 @@ Item {
             if (!o || !o.local || o.bundled || !o.uuid) continue
             var row = { pid: String(o.uuid), pname: String(o.name || o.uuid), pversion: String(o.version || ""),
                         pauthor: String(o.author || ""), phomepage: String(o.homepage || ""), picon: String(o.icon || ""),
-                        pon: !!o.on, premote: !!o.remote, pself: String(o.uuid) === _selfId }
-            var st = _updateState(row, infos[row.pid], !!o.hasUpdate)
+                        pon: _isOn(String(o.uuid)), pconfig: _isConfigurable(String(o.uuid)),
+                        premote: !!o.remote, pself: String(o.uuid) === _selfId }
+            var st = _updateState(row, _noConnection[row.pid] || infos[row.pid], !!o.hasUpdate)
             row.pstatus = st.text
             row.pupdate = st.canUpdate
             row.platest = st.latest
@@ -118,6 +119,84 @@ Item {
         rows.sort(function(a, b) { return a.pname.toLowerCase().localeCompare(b.pname.toLowerCase()) })
         pluginsModel.clear()
         for (var r = 0; r < rows.length; r++) pluginsModel.append(rows[r])
+    }
+
+    function _rowIndex(pid) {
+        for (var i = 0; i < pluginsModel.count; i++) if (pluginsModel.get(i).pid === pid) return i
+        return -1
+    }
+
+    // Asked from QField each time: the model's Enabled role is only kept up
+    // to date while QField's own plugin page is listening.
+    function _isOn(pid) {
+        try { return !!pluginManager.isAppPluginEnabled(pid) } catch (e) { return false }
+    }
+    function _isConfigurable(pid) {
+        try { return !!pluginManager.isAppPluginConfigurable(pid) } catch (e) { return false }
+    }
+
+    // ── Switching plugins on and off, their settings, uninstalling ──────────
+    // Plugin Toolbox doesn't offer these for itself: it would be unloaded
+    // while its own code is still running.
+    function setPluginOn(pid, on) {
+        if (!pid || pid === _selfId || !_hasPluginManager) return
+        if (on) pluginManager.enableAppPlugin(pid)    // QField may ask for permission first
+        else pluginManager.disableAppPlugin(pid)
+        rebuildTimer.restart()
+    }
+
+    function openPluginMenu(i, anchor) {
+        var p = pluginsModel.get(i)
+        pluginMenu.pid = p.pid
+        pluginMenu.pname = p.pname
+        pluginMenu.pversion = p.pversion
+        pluginMenu.pconfig = p.pconfig && p.pon
+        pluginMenu.popup(anchor, 0, anchor.height)
+    }
+
+    function openPluginSettings(pid) {
+        if (!pid || pid === _selfId) return
+        // Later: the menu closes first, then the plugin opens its settings page.
+        Qt.callLater(function() { pluginManager.configureAppPlugin(pid) })
+    }
+
+    function askUninstall(pid, name, version) {
+        if (!pid || pid === _selfId) return
+        uninstallDialog.pid = pid
+        uninstallDialog.pname = name + (version ? " " + version : "")
+        uninstallDialog.open()
+    }
+
+    function uninstallPlugin(pid) {
+        if (!pid || pid === _selfId || !_hasPluginManager) return
+        var i = _rowIndex(pid)
+        var name = i >= 0 ? pluginsModel.get(i).pname : pid
+        try {
+            pluginManager.uninstall(pid)
+        } catch (e) {
+            statusLabel.text = qsTr("Could not uninstall %1: %2").arg(name).arg(e)
+            return
+        }
+        var infos = _json(toolboxSettings.updates)
+        delete infos[pid]
+        toolboxSettings.updates = JSON.stringify(infos)
+        var transient = _noConnection
+        delete transient[pid]
+        _noConnection = transient
+        statusLabel.text = qsTr("Uninstalled %1.").arg(name)
+        refreshPlugins()
+    }
+
+    Connections {
+        target: plugin._hasPluginManager ? pluginManager : null
+        ignoreUnknownSignals: true
+        // Keep QField's plugin list in step too, as its own plugin page does.
+        function onAppPluginEnabled(uuid)  { plugin._syncEnabled(uuid, true) }
+        function onAppPluginDisabled(uuid) { plugin._syncEnabled(uuid, false) }
+    }
+    function _syncEnabled(uuid, on) {
+        try { pluginManager.pluginModel.updatePluginEnabledStateByUuid(uuid, on, on && pluginManager.isAppPluginConfigurable(uuid)) } catch (e) {}
+        rebuildTimer.restart()
     }
 
     function _iconUrl(p) {
@@ -252,12 +331,21 @@ Item {
         else if (status === 0) info.error = qsTr("Couldn't check — no connection?")
         else info.error = qsTr("GitHub answered HTTP %1").arg(status)
         var infos = _json(toolboxSettings.updates)
-        var old = infos[pid]
-        // Without signal, keep what an earlier check found.
-        if (!(info.error && status === 0 && old && !old.error)) infos[pid] = info
-        toolboxSettings.updates = JSON.stringify(infos)
+        var transient = _noConnection
+        if (status === 0) {
+            // No connection: shown until QField restarts, never stored, and
+            // an earlier answer stays as it was.
+            if (infos[pid] && !infos[pid].error) delete transient[pid]
+            else transient[pid] = info
+        } else {
+            delete transient[pid]
+            infos[pid] = info
+            toolboxSettings.updates = JSON.stringify(infos)
+        }
+        _noConnection = transient
         _checkDone()
     }
+    property var _noConnection: ({})   // pid → answer of a check that couldn't connect
 
     // The release's zip: preferably named after the plugin.
     function _pickAsset(assets, pid) {
@@ -532,7 +620,7 @@ Item {
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Send installed plugins to people nearby, install plugins they send you, and check for updates.")
+                text: qsTr("Send installed plugins to people nearby, install plugins they send you, check for updates, and switch plugins on or off.")
                 font: Theme.defaultFont
                 color: Theme.mainTextColor
                 wrapMode: Text.Wrap
@@ -587,7 +675,7 @@ Item {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: text !== ""
-                                    text: [pauthor, pself ? qsTr("this plugin") : "", !pon ? qsTr("switched off") : ""]
+                                    text: [pauthor, pself ? qsTr("this plugin") : ""]
                                           .filter(function(s) { return s !== "" }).join(" · ")
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
@@ -602,6 +690,11 @@ Item {
                                     color: pupdate ? Theme.mainColor : Theme.secondaryTextColor
                                     wrapMode: Text.Wrap
                                 }
+                            }
+                            Switch {
+                                visible: !pself
+                                checked: pon
+                                onToggled: plugin.setPluginOn(pid, checked)
                             }
                         }
                         RowLayout {
@@ -618,6 +711,15 @@ Item {
                                 text: qsTr("QR link…")
                                 font: Theme.tipFont
                                 onClicked: plugin.openLink(index)
+                            }
+                            Button {
+                                id: moreButton
+                                visible: !pself
+                                Layout.preferredWidth: Math.max(implicitHeight, 48)
+                                text: "⋮"
+                                font.pointSize: Theme.defaultFont.pointSize
+                                font.bold: true
+                                onClicked: plugin.openPluginMenu(index, moreButton)
                             }
                         }
                         Button {
@@ -636,6 +738,28 @@ Item {
                         color: Theme.secondaryTextColor
                         opacity: 0.25
                     }
+                }
+            }
+
+            // ⋮ of a plugin; one shared menu, as the list is rebuilt often.
+            Menu {
+                id: pluginMenu
+                property string pid: ""
+                property string pname: ""
+                property string pversion: ""
+                property bool   pconfig: false
+
+                MenuItem {
+                    text: qsTr("Plugin settings…")
+                    font: Theme.defaultFont
+                    enabled: pluginMenu.pconfig
+                    onTriggered: plugin.openPluginSettings(pluginMenu.pid)
+                }
+                MenuItem {
+                    text: qsTr("Uninstall…")
+                    font: Theme.defaultFont
+                    enabled: !plugin._busy
+                    onTriggered: plugin.askUninstall(pluginMenu.pid, pluginMenu.pname, pluginMenu.pversion)
                 }
             }
 
@@ -692,6 +816,30 @@ Item {
             }
         }
     }
+    Dialog {
+        id: uninstallDialog
+        parent: mainWindow.contentItem
+        title: qsTr("Uninstall plugin")
+        standardButtons: Dialog.Yes | Dialog.Cancel
+        closePolicy: Popup.CloseOnEscape
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 40, 480)
+
+        property string pid: ""
+        property string pname: ""
+
+        Label {
+            width: uninstallDialog.availableWidth
+            text: qsTr("Delete %1 from this phone? Its settings stay in QField, so they come back if it is installed again.").arg(uninstallDialog.pname)
+            font: Theme.defaultFont
+            color: Theme.mainTextColor
+            wrapMode: Text.Wrap
+        }
+
+        onAccepted: plugin.uninstallPlugin(pid)
+    }
+
     Dialog {
         id: linkDialog
         parent: mainWindow.contentItem
