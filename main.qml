@@ -17,6 +17,8 @@ import Theme
 // Installing: QField's "Install plugin from ZIP" is only enabled once QField
 // has loaded its online plugin list, so it is greyed out without signal; this
 // plugin calls the same installer (pluginManager.installFromFile) directly.
+// It also has QField's Install plugin from URL (with the QR scanner) and
+// Clear remembered permissions.
 // Updates: plugins from QField's own list use QField's update information;
 // plugins whose homepage is a GitHub repository are compared with its latest
 // release, whose zip is then installed (pluginManager.installFromUrl).
@@ -426,7 +428,7 @@ Item {
             statusLabel.text = qsTr("Could not open the share sheet: %1").arg(e)
             return
         }
-        statusLabel.text = qsTr("Sending %1 as %2.zip. In the share sheet, choose Quick Share (works without signal), Bluetooth, WhatsApp, email… On the other phone: Plugin Toolbox → Install from ZIP…, or, with signal, QField → Settings → Plugins → ▾ → Install plugin from ZIP.")
+        statusLabel.text = qsTr("Sending %1 as %2.zip. In the share sheet, choose Quick Share (works without signal), Bluetooth, WhatsApp, email… On the other phone: Plugin Toolbox → the arrow next to Install plugin from URL → Install plugin from ZIP (works without signal), or, with signal, the same in QField → Settings → Plugins.")
                                .arg(p.pname).arg(p.pid)
     }
 
@@ -535,6 +537,68 @@ Item {
         _zipSource = platformUtilities.getFile(_pluginsDir(), "{filename}", "*/*", plugin)
     }
 
+    // ── Installing from a link (needs signal), typed or scanned ──────────────
+    function openInstallUrl() {
+        if (!_hasPluginManager) { statusLabel.text = qsTr("This QField version doesn't let plugins install plugins."); return }
+        urlInput.text = ""
+        installUrlDialog.open()
+    }
+
+    function installFromLink(url) {
+        url = String(url || "").trim()
+        if (!url || _busy || !_hasPluginManager) return
+        var file = _urlFileName(url)
+        var note = _zipId(file) === _selfId ? " " + qsTr("Plugin Toolbox switches off while it is replaced; if it doesn't come back, switch it on in QField → Settings → Plugins.") : ""
+        _startInstall(qsTr("Downloading %1…").arg(file || url) + note, function() { pluginManager.installFromUrl(url) })
+    }
+
+    // QField's own code reader, as its Install plugin from URL uses: a
+    // scanned web link is installed straight away.
+    property var  _codeReader:  null
+    property bool _urlScanning: false
+
+    Connections {
+        target: plugin._urlScanning ? plugin._codeReader : null
+        ignoreUnknownSignals: true
+        function onDecoded(string)  { plugin._onUrlDecoded(String(string), false) }
+        function onAccepted(string) { plugin._onUrlDecoded(String(string), true) }   // its ✓ button
+        function onClosed() { plugin._urlScanning = false }
+    }
+
+    function scanInstallUrl() {
+        var reader = iface.findItemByObjectName("codeReader")
+        if (!reader) { mainWindow.displayToast(qsTr("This QField version has no code reader")); return }
+        _codeReader = reader
+        _urlScanning = true
+        reader.open()
+    }
+
+    function _onUrlDecoded(s, accepted) {
+        s = s.trim()
+        if (!/^https?:\/\//i.test(s)) {
+            // Not a link: keep scanning; if accepted anyway, show it in the box.
+            if (accepted) { _urlScanning = false; urlInput.text = s }
+            return
+        }
+        _urlScanning = false
+        try { _codeReader.close() } catch (e) {}
+        urlInput.text = s
+        installUrlDialog.accept()
+    }
+
+    // ── Permissions ──────────────────────────────────────────────────────────
+    // QField forgets the Allow/Deny answers of the plugins that are switched
+    // off; it asks again when one of them is switched on.
+    function clearPermissions() {
+        try {
+            pluginManager.clearPluginPermissions()
+        } catch (e) {
+            statusLabel.text = qsTr("Could not clear the permissions: %1").arg(e)
+            return
+        }
+        statusLabel.text = qsTr("Remembered permissions cleared for the plugins that are switched off. QField asks again when one is switched on.")
+    }
+
     Connections {
         target: plugin._zipSource
         ignoreUnknownSignals: true
@@ -564,7 +628,7 @@ Item {
         }
         if (_zipId(clean) === _selfId) {
             platformUtilities.rmFile(full)
-            statusLabel.text = qsTr("That's Plugin Toolbox itself, which can't replace itself from a zip while it runs. Install it with QField → Settings → Plugins → ▾ → Install plugin from ZIP (needs signal), or update it here with Check for updates.")
+            statusLabel.text = qsTr("That's Plugin Toolbox itself, which can't replace itself from a zip while it runs. Install it with QField → Settings → Plugins → the arrow next to Install plugin from URL → Install plugin from ZIP (needs signal), or update it here with Check for updates.")
             return
         }
         _installZip = full
@@ -779,23 +843,21 @@ Item {
                     wrapMode: Text.WordWrap
                 }
 
-                RowLayout {
+                QfButton {
                     Layout.fillWidth: true
-                    spacing: 6
-                    QfButton {
-                        Layout.fillWidth: true
-                        text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
-                        font: Theme.tipFont
-                        enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
-                        onClicked: plugin.checkForUpdates()
-                    }
-                    QfButton {
-                        Layout.fillWidth: true
-                        text: qsTr("Install from ZIP…")
-                        font: Theme.tipFont
-                        enabled: plugin._hasPluginManager && !plugin._busy
-                        onClicked: plugin.installFromZip()
-                    }
+                    text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
+                    enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
+                    onClicked: plugin.checkForUpdates()
+                }
+                // As on QField's plugin page: its arrow opens the other ways.
+                QfButton {
+                    id: installUrlButton
+                    Layout.fillWidth: true
+                    dropdown: true
+                    text: qsTr("Install plugin from URL")
+                    enabled: plugin._hasPluginManager && !plugin._busy
+                    onClicked: plugin.openInstallUrl()
+                    onDropdownClicked: managementMenu.popup(installUrlButton, installUrlButton.width - managementMenu.width, 0)
                 }
 
                 Rectangle {
@@ -810,7 +872,7 @@ Item {
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.margins: 10
-                        text: qsTr("Install from ZIP works without signal; Quick Share saves received files in Download › Quick Share. Checking for updates needs signal. Install only plugins from people you trust: plugins can read and change your projects.")
+                        text: qsTr("Install plugin from ZIP (the arrow next to Install plugin from URL) works without signal; Quick Share saves received files in Download › Quick Share. Installing from a URL and checking for updates need signal. Install only plugins from people you trust: plugins can read and change your projects.")
                         font: Theme.tipFont
                         color: Theme.mainTextColor
                         wrapMode: Text.WordWrap
@@ -839,6 +901,75 @@ Item {
                 onTriggered: plugin.openLink(shareMenu.row)
             }
         }
+
+        // The arrow of Install plugin from URL, as on QField's plugin page.
+        QfMenu {
+            id: managementMenu
+
+            MenuItem {
+                text: qsTr("Install plugin from ZIP")
+                font: Theme.defaultFont
+                height: 48
+                leftPadding: Theme.menuItemLeftPadding
+                enabled: plugin._hasPluginManager && !plugin._busy
+                onTriggered: plugin.installFromZip()
+            }
+            MenuSeparator { width: parent.width }
+            MenuItem {
+                text: qsTr("Clear remembered permissions")
+                font: Theme.defaultFont
+                height: 48
+                leftPadding: Theme.menuItemLeftPadding
+                enabled: plugin._hasPluginManager
+                onTriggered: plugin.clearPermissions()
+            }
+        }
+    }
+    QfDialog {
+        id: installUrlDialog
+        parent: mainWindow.contentItem
+        title: qsTr("Install plugin from URL")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(mainWindow.width - 40, 480)
+
+        onAboutToShow: {
+            var ok = standardButton(Dialog.Ok)
+            if (ok) ok.enabled = Qt.binding(function() { return urlInput.text.trim() !== "" })
+        }
+
+        Column {
+            width: installUrlDialog.availableWidth
+            spacing: 10
+
+            Label {
+                width: parent.width
+                text: qsTr("Type a URL below to download and install a plugin, or scan its QR code:")
+                font: Theme.defaultFont
+                color: Theme.mainTextColor
+                wrapMode: Text.WordWrap
+            }
+            TextArea {
+                id: urlInput
+                width: parent.width
+                rightPadding: scanUrlButton.width
+                wrapMode: TextEdit.WrapAnywhere
+                font: Theme.defaultFont
+                inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+
+                QfToolButton {
+                    id: scanUrlButton
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    bgcolor: "transparent"
+                    iconSource: Theme.getThemeVectorIcon("ic_qr_code_black_24dp")
+                    iconColor: Theme.mainTextColor
+                    onClicked: plugin.scanInstallUrl()
+                }
+            }
+        }
+
+        onAccepted: plugin.installFromLink(urlInput.text)
     }
     QfDialog {
         id: uninstallDialog

@@ -1,6 +1,6 @@
 # Plugin Toolbox — QField Plugin
 
-Share your installed QField plugins with people nearby, install plugins from a zip even without signal, check installed plugins for updates, and switch plugins on or off, open their settings or uninstall them.
+Share your installed QField plugins with people nearby, install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates, and switch plugins on or off, open their settings or uninstall them.
 
 Tested with QField 4.4.1 on Android.
 
@@ -35,12 +35,15 @@ At the bottom:
   - Plugins whose homepage (in their `metadata.txt`) is a GitHub repository: compares the installed version with the repository's latest release, e.g. *Update available: 0.5.2*, *Up to date*, or *Newer than the latest release (0.8.0)* for a beta. The update installs the release's zip.
   - Other plugins can't be checked.
   - The results are kept, so they are still shown later without signal.
-- **Install from ZIP…** picks a plugin zip anywhere on the phone and installs it. It **works without signal**. QField's own *Install plugin from ZIP* is only enabled once QField has loaded its online plugin list, so it is greyed out without signal. Quick Share saves received files in **Download › Quick Share**. If the phone renamed a second copy (`name (1).zip`), the copy is installed under the plugin's real name. QField may ask whether to allow the new plugin.
+- **Install plugin from URL** (needs signal), as on QField's plugin page: type or paste the link of a plugin's zip, or tap the QR icon in the box and scan the plugin's QR code. A scanned link is installed straight away.
+- The arrow next to it opens a menu, as on QField's plugin page:
+  - **Install plugin from ZIP** picks a plugin zip anywhere on the phone and installs it. It **works without signal**. QField's own *Install plugin from ZIP* is only enabled once QField has loaded its online plugin list, so it is greyed out without signal. Quick Share saves received files in **Download › Quick Share**. If the phone renamed a second copy (`name (1).zip`), the copy is installed under the plugin's real name. QField may ask whether to allow the new plugin.
+  - **Clear remembered permissions** makes QField forget the *Allow* or *Deny* answers (given with *Remember my choice*) for the plugins that are switched off. QField asks again when one of them is switched on.
 
 ## Sending a plugin to someone without signal
 
 1. On your phone: Plugin Toolbox → the plugin's share icon → **Send zip…** → **Quick Share** → their phone.
-2. On their phone: accept the file. If they have Plugin Toolbox: **Install from ZIP…** → Download → Quick Share → the zip. With signal, QField's own **Settings → Plugins → ▾ → Install plugin from ZIP** works too.
+2. On their phone: accept the file. If they have Plugin Toolbox: the arrow next to **Install plugin from URL** → **Install plugin from ZIP** → Download → Quick Share → the zip. With signal, the same in QField's own **Settings → Plugins** works too.
 
 Send Plugin Toolbox itself the same way, so they can install the next plugins without signal.
 
