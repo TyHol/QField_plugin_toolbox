@@ -20,6 +20,8 @@ import Theme
 // Updates: plugins from QField's own list use QField's update information;
 // plugins whose homepage is a GitHub repository are compared with its latest
 // release, whose zip is then installed (pluginManager.installFromUrl).
+// It opens from QField → Settings → Plugins → the settings icon of Plugin
+// Toolbox, and is laid out like that page.
 Item {
     id: plugin
 
@@ -45,15 +47,10 @@ Item {
         property string updates: "{}"   // { plugin id: { latest, link, error, time } } from GitHub
     }
 
-    Component.onCompleted: iface.addItemToPluginsToolbar(toolboxButton)
-
-    QfToolButton {
-        id: toolboxButton
-        bgcolor: Theme.darkGray
-        iconSource: "icon.svg"
-        iconColor: Theme.mainColor
-        round: true
-        onClicked: plugin.openToolbox()
+    // QField shows a settings icon next to plugins that have this function;
+    // that is how the toolbox is opened.
+    function configure() {
+        openToolbox()
     }
 
     function openToolbox() {
@@ -70,8 +67,9 @@ Item {
     // QField's plugin model lists the installed plugins and, once fetched, the
     // ones in its online list; only installed, non-bundled ones are shown.
     ListModel { id: pluginsModel }
-    // pid, pname, pversion, pauthor, phomepage, picon, pon, premote, pself,
-    // pstatus (update line), pupdate (can update here), platest
+    // pid, pname, pversion, pauthor, pdescription, phomepage, picon, pon,
+    // pconfig, premote, pself, pstatus (update line), pupdate (can update
+    // here), platest
 
     Instantiator {
         id: pluginRows
@@ -81,6 +79,7 @@ Item {
             property var name:      Name
             property var version:   Version
             property var author:    Author
+            property var description: Description
             property var homepage:  Homepage
             property var icon:      Icon
             property var on:        Enabled
@@ -107,7 +106,8 @@ Item {
             var o = pluginRows.objectAt(i)
             if (!o || !o.local || o.bundled || !o.uuid) continue
             var row = { pid: String(o.uuid), pname: String(o.name || o.uuid), pversion: String(o.version || ""),
-                        pauthor: String(o.author || ""), phomepage: String(o.homepage || ""), picon: String(o.icon || ""),
+                        pauthor: String(o.author || ""), pdescription: String(o.description || ""),
+                        phomepage: String(o.homepage || ""), picon: String(o.icon || ""),
                         pon: _isOn(String(o.uuid)), pconfig: _isConfigurable(String(o.uuid)),
                         premote: !!o.remote, pself: String(o.uuid) === _selfId }
             var st = _updateState(row, _noConnection[row.pid] || infos[row.pid], !!o.hasUpdate)
@@ -145,23 +145,19 @@ Item {
         rebuildTimer.restart()
     }
 
-    function openPluginMenu(i, anchor) {
-        var p = pluginsModel.get(i)
-        pluginMenu.pid = p.pid
-        pluginMenu.pname = p.pname
-        pluginMenu.pversion = p.pversion
-        pluginMenu.pconfig = p.pconfig && p.pon
-        pluginMenu.popup(anchor, 0, anchor.height)
+    function openShareMenu(i, anchor) {
+        shareMenu.row = i
+        shareMenu.popup(anchor, anchor.width - shareMenu.width, anchor.height)
     }
 
     function openPluginSettings(pid) {
         if (!pid || pid === _selfId) return
-        // Later: the menu closes first, then the plugin opens its settings page.
-        Qt.callLater(function() { pluginManager.configureAppPlugin(pid) })
+        pluginManager.configureAppPlugin(pid)
     }
 
     function askUninstall(pid, name, version) {
         if (!pid || pid === _selfId) return
+        if (_busy) { statusLabel.text = qsTr("Wait until the install has finished."); return }
         uninstallDialog.pid = pid
         uninstallDialog.pname = name + (version ? " " + version : "")
         uninstallDialog.open()
@@ -523,6 +519,7 @@ Item {
     // installer does), then installed; QField deletes the zip afterwards.
     property var    _zipSource:  null
     property bool   _busy:       false   // an install or update is running
+    property real   _installValue: 0     // its progress, 0 while unknown
     property string _installZip: ""
 
     function _startInstall(message, run) {
@@ -579,14 +576,14 @@ Item {
         enabled: plugin._busy
         ignoreUnknownSignals: true
         function onInstallProgress(progress) {
-            if (progress > 0 && progress < 1) installProgress.value = progress
+            if (progress > 0 && progress < 1) plugin._installValue = progress
         }
         function onInstallEnded(uuid, error) { plugin._installEnded(uuid, error) }
     }
 
     function _installEnded(uuid, error) {
         _busy = false
-        installProgress.value = 0
+        _installValue = 0
         var zip = _installZip
         _installZip = ""
         if (uuid) {
@@ -602,84 +599,137 @@ Item {
         }
     }
 
-    // ── Dialogs ──────────────────────────────────────────────────────────────
-    Dialog {
+    // ── The toolbox page ─────────────────────────────────────────────────────
+    // Laid out like QField's own plugin page (QfPluginManagerSettings), which
+    // it opens on top of.
+    QfPopup {
         id: toolboxDialog
         parent: mainWindow.contentItem
-        title: qsTr("Plugin Toolbox")
-        standardButtons: Dialog.Close
+        width: Math.min(500, mainWindow.width - Theme.popupScreenEdgeHorizontalMargin)
+        height: mainWindow.height - 120
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
         closePolicy: Popup.CloseOnEscape
-        modal: true
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 20, 600)
-        height: Math.min(implicitHeight, parent.height - Theme.popupScreenEdgeMargin * 2)
+        focus: visible
 
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 8
-
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Send installed plugins to people nearby, install plugins they send you, check for updates, and switch plugins on or off.")
-                font: Theme.defaultFont
-                color: Theme.mainTextColor
-                wrapMode: Text.Wrap
+        Page {
+            width: parent.width
+            height: parent.height
+            padding: 5
+            header: QfPageHeader {
+                id: pageHeader
+                title: qsTr("Plugin Toolbox")
+                showBackButton: false
+                showApplyButton: false
+                showCancelButton: true
+                backgroundFill: false
+                busyIndicatorState: plugin._busy || plugin._checking ? "on" : "off"
+                busyIndicatorValue: plugin._installValue
+                onCancel: toolboxDialog.close()
             }
 
-            ListView {
-                id: pluginList
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: contentHeight
-                Layout.minimumHeight: Math.min(contentHeight, 150)
-                clip: true
-                model: pluginsModel
-                flickableDirection: Flickable.VerticalFlick
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar {}
+            ColumnLayout {
+                width: parent.width
+                height: parent.height
+                spacing: 4
 
-                delegate: Item {
-                    width: ListView.view.width
-                    height: entry.implicitHeight + 14
+                ListView {
+                    id: pluginList
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: count > 0
+                    leftMargin: 6
+                    rightMargin: 8
+                    clip: true
+                    model: pluginsModel
+                    flickableDirection: Flickable.VerticalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15 }
 
-                    ColumnLayout {
-                        id: entry
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
+                    // A row as in QField's plugin list (QfPluginItem), plus a
+                    // share button and the update check's result.
+                    delegate: Rectangle {
+                        width: parent ? parent.width : 10
+                        height: rowGrid.height + 10
+                        color: "transparent"
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Image {
-                                Layout.preferredWidth: 28
-                                Layout.preferredHeight: 28
-                                source: plugin._iconUrl(picon)
-                                sourceSize.width: 56
-                                sourceSize.height: 56
-                                fillMode: Image.PreserveAspectFit
-                                opacity: status === Image.Ready ? 1 : 0
-                            }
-                            ColumnLayout {
+                        GridLayout {
+                            id: rowGrid
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            columns: 5
+                            columnSpacing: 0
+                            rowSpacing: 2
+
+                            RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 0
+                                Image {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 24
+                                    source: plugin._iconUrl(picon)
+                                    fillMode: Image.PreserveAspectFit
+                                    mipmap: true
+                                }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: pname + (pversion ? "  " + pversion : "")
-                                    font.pointSize: Theme.defaultFont.pointSize
-                                    font.bold: true
+                                    text: pname
+                                    font: Theme.defaultFont
                                     color: Theme.mainTextColor
-                                    wrapMode: Text.Wrap
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            // The plugin's settings; this page is Plugin Toolbox's own.
+                            QfToolButton {
+                                enabled: pconfig && pon && !pself
+                                Layout.preferredWidth: enabled ? Theme.toolButtonSize : 0
+                                iconSource: Theme.getThemeVectorIcon("ic_tune_white_24dp")
+                                iconColor: Theme.mainTextColor
+                                onClicked: plugin.openPluginSettings(pid)
+                            }
+                            // A newer version was found (the line below says which).
+                            QfToolButton {
+                                enabled: pupdate && !plugin._busy
+                                Layout.preferredWidth: pupdate ? Theme.toolButtonSize : 0
+                                iconSource: Theme.getThemeVectorIcon("ic_update_white_24dp")
+                                iconColor: Theme.mainColor
+                                onClicked: plugin.updatePlugin(index)
+                            }
+                            QfToolButton {
+                                id: shareButton
+                                Layout.preferredWidth: Theme.toolButtonSize
+                                iconSource: Theme.getThemeVectorIcon("ic_share_black_24dp")
+                                iconColor: Theme.mainTextColor
+                                onClicked: plugin.openShareMenu(index, shareButton)
+                            }
+                            // Hidden, not removed, for Plugin Toolbox itself (it
+                            // would be unloaded while its code runs), so the
+                            // columns stay in place.
+                            QfSwitch {
+                                Layout.preferredWidth: implicitContentWidth
+                                checked: pon
+                                enabled: !pself
+                                opacity: pself ? 0 : 1
+                                onClicked: plugin.setPluginOn(pid, checked)
+                            }
+
+                            ColumnLayout {
+                                Layout.columnSpan: 4
+                                Layout.fillWidth: true
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: pauthor !== ""
+                                    text: qsTr("Authored by %1").arg(pauthor)
+                                    font: Theme.tipFont
+                                    color: Theme.secondaryTextColor
+                                    wrapMode: Text.WordWrap
                                 }
                                 Label {
                                     Layout.fillWidth: true
                                     visible: text !== ""
-                                    text: [pauthor, pself ? qsTr("this plugin") : ""]
-                                          .filter(function(s) { return s !== "" }).join(" · ")
+                                    text: pdescription
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
-                                    wrapMode: Text.Wrap
+                                    wrapMode: Text.WordWrap
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -688,158 +738,129 @@ Item {
                                     font.pointSize: Theme.tipFont.pointSize
                                     font.bold: pupdate
                                     color: pupdate ? Theme.mainColor : Theme.secondaryTextColor
-                                    wrapMode: Text.Wrap
+                                    wrapMode: Text.WordWrap
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: pself
+                                          ? (pversion !== "" ? qsTr("Version %1 · this plugin").arg(pversion) : qsTr("This plugin"))
+                                          : "<a href='delete'>" + (pversion !== "" ? qsTr("Uninstall version %1").arg(pversion) : qsTr("Uninstall plugin")) + "</a>"
+                                    font: Theme.tipFont
+                                    color: Theme.secondaryTextColor
+                                    wrapMode: Text.WordWrap
+                                    onLinkActivated: plugin.askUninstall(pid, pname, pversion)
                                 }
                             }
-                            Switch {
-                                visible: !pself
-                                checked: pon
-                                onToggled: plugin.setPluginOn(pid, checked)
-                            }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Button {
-                                Layout.fillWidth: true
-                                text: qsTr("Send zip…")
-                                font: Theme.tipFont
-                                onClicked: plugin.sharePlugin(index)
-                            }
-                            Button {
-                                Layout.fillWidth: true
-                                text: qsTr("QR link…")
-                                font: Theme.tipFont
-                                onClicked: plugin.openLink(index)
-                            }
-                            Button {
-                                id: moreButton
-                                visible: !pself
-                                Layout.preferredWidth: Math.max(implicitHeight, 48)
-                                text: "⋮"
-                                font.pointSize: Theme.defaultFont.pointSize
-                                font.bold: true
-                                onClicked: plugin.openPluginMenu(index, moreButton)
-                            }
-                        }
-                        Button {
-                            Layout.fillWidth: true
-                            visible: pupdate
-                            text: platest ? qsTr("Update to %1").arg(platest) : qsTr("Update")
-                            font: Theme.tipFont
-                            enabled: !plugin._busy
-                            onClicked: plugin.updatePlugin(index)
                         }
                     }
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 1
-                        color: Theme.secondaryTextColor
-                        opacity: 0.25
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.margins: 20
+                    visible: pluginList.count === 0
+                    text: plugin._hasPluginManager ? qsTr("No installed plugins found.") : qsTr("This QField version doesn't let plugins see the installed plugins.")
+                    font: Theme.defaultFont
+                    color: Theme.mainTextColor
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Label {
+                    id: statusLabel
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 6
+                    Layout.rightMargin: 6
+                    visible: text !== ""
+                    font: Theme.tipFont
+                    color: Theme.mainTextColor
+                    wrapMode: Text.WordWrap
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    QfButton {
+                        Layout.fillWidth: true
+                        text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
+                        font: Theme.tipFont
+                        enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
+                        onClicked: plugin.checkForUpdates()
+                    }
+                    QfButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Install from ZIP…")
+                        font: Theme.tipFont
+                        enabled: plugin._hasPluginManager && !plugin._busy
+                        onClicked: plugin.installFromZip()
+                    }
+                }
+
+                Rectangle {
+                    Layout.topMargin: 6
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: tipLabel.implicitHeight + 20
+                    radius: 8
+                    color: Theme.groupBoxBackgroundColor
+                    Label {
+                        id: tipLabel
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 10
+                        text: qsTr("Install from ZIP works without signal; Quick Share saves received files in Download › Quick Share. Checking for updates needs signal. Install only plugins from people you trust: plugins can read and change your projects.")
+                        font: Theme.tipFont
+                        color: Theme.mainTextColor
+                        wrapMode: Text.WordWrap
                     }
                 }
             }
+        }
 
-            // ⋮ of a plugin; one shared menu, as the list is rebuilt often.
-            Menu {
-                id: pluginMenu
-                property string pid: ""
-                property string pname: ""
-                property string pversion: ""
-                property bool   pconfig: false
+        // The share button of a plugin; one menu, as the list is rebuilt often.
+        QfMenu {
+            id: shareMenu
+            property int row: -1
 
-                MenuItem {
-                    text: qsTr("Plugin settings…")
-                    font: Theme.defaultFont
-                    enabled: pluginMenu.pconfig
-                    onTriggered: plugin.openPluginSettings(pluginMenu.pid)
-                }
-                MenuItem {
-                    text: qsTr("Uninstall…")
-                    font: Theme.defaultFont
-                    enabled: !plugin._busy
-                    onTriggered: plugin.askUninstall(pluginMenu.pid, pluginMenu.pname, pluginMenu.pversion)
-                }
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: pluginsModel.count === 0
-                text: plugin._hasPluginManager ? qsTr("No installed plugins found.") : qsTr("This QField version doesn't let plugins see the installed plugins.")
+            MenuItem {
+                text: qsTr("Send zip…")
                 font: Theme.defaultFont
-                color: Theme.secondaryTextColor
-                wrapMode: Text.Wrap
+                height: 48
+                leftPadding: Theme.menuItemLeftPadding
+                onTriggered: plugin.sharePlugin(shareMenu.row)
             }
-
-            Label {
-                id: statusLabel
-                Layout.fillWidth: true
-                visible: text !== ""
-                font: Theme.tipFont
-                color: Theme.mainTextColor
-                wrapMode: Text.Wrap
-            }
-            ProgressBar {
-                id: installProgress
-                Layout.fillWidth: true
-                visible: plugin._busy
-                from: 0
-                to: 1
-                indeterminate: value <= 0
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                Button {
-                    Layout.fillWidth: true
-                    text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
-                    font: Theme.tipFont
-                    enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
-                    onClicked: plugin.checkForUpdates()
-                }
-                Button {
-                    Layout.fillWidth: true
-                    text: qsTr("Install from ZIP…")
-                    font: Theme.tipFont
-                    enabled: plugin._hasPluginManager && !plugin._busy
-                    onClicked: plugin.installFromZip()
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Installing from a zip works without signal; Quick Share saves received files in Download › Quick Share. Checking for updates needs signal. Plugins can read and change your projects — install only plugins from people you trust.")
-                font: Theme.tipFont
-                color: Theme.secondaryTextColor
-                wrapMode: Text.Wrap
+            MenuItem {
+                text: qsTr("QR code of the download link…")
+                font: Theme.defaultFont
+                height: 48
+                leftPadding: Theme.menuItemLeftPadding
+                onTriggered: plugin.openLink(shareMenu.row)
             }
         }
     }
-    Dialog {
+    QfDialog {
         id: uninstallDialog
         parent: mainWindow.contentItem
         title: qsTr("Uninstall plugin")
         standardButtons: Dialog.Yes | Dialog.Cancel
         closePolicy: Popup.CloseOnEscape
-        modal: true
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 40, 480)
+        width: Math.min(mainWindow.width - 40, 480)
 
         property string pid: ""
         property string pname: ""
 
         Label {
             width: uninstallDialog.availableWidth
-            text: qsTr("Delete %1 from this phone? Its settings stay in QField, so they come back if it is installed again.").arg(uninstallDialog.pname)
+            text: qsTr("Uninstall %1? Its settings stay in QField, so they come back if it is installed again.").arg(uninstallDialog.pname)
             font: Theme.defaultFont
             color: Theme.mainTextColor
-            wrapMode: Text.Wrap
+            wrapMode: Text.WordWrap
         }
 
         onAccepted: plugin.uninstallPlugin(pid)
     }
-
     Dialog {
         id: linkDialog
         parent: mainWindow.contentItem
@@ -849,7 +870,7 @@ Item {
         modal: true
         anchors.centerIn: parent
         width: Math.min(parent.width - 20, 560)
-        height: Math.min(implicitHeight, parent.height - Theme.popupScreenEdgeMargin * 2)
+        height: Math.min(implicitHeight, parent.height - Theme.popupScreenEdgeVerticalMargin * 2)
 
         property string pid: ""
         property string pname: ""
