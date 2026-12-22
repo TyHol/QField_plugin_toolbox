@@ -24,7 +24,7 @@ Item {
     id: plugin
 
     property var mainWindow: iface.mainWindow()
-    readonly property string version: "0.1.0"
+    readonly property string version: "0.2.0"
 
     // This plugin's folder name, which is its id in QField's plugin list.
     readonly property string _selfId: {
