@@ -1,0 +1,57 @@
+# Plugin Toolbox — QField Plugin
+
+Share your installed QField plugins with people nearby, install plugins from a zip even without signal, and check installed plugins for updates.
+
+Tested with QField 4.4.1 on Android.
+
+## Installation
+
+Scan this QR code in QField: **Settings → Plugins → Install plugin from URL → tap the QR icon**. Or type the link below.
+
+<img src="install_qr.png" width="200" alt="Install QR code">
+
+```
+https://github.com/TyHol/QField_plugin_toolbox/releases/latest/download/QField_plugin_toolbox.zip
+```
+
+Then switch **Plugin Toolbox** on in the plugin list. A toolbox button appears on QField's plugins toolbar.
+
+## Features
+
+The dialog lists the installed plugins with their version and author. Each one has these buttons:
+
+- **Send zip…** zips the plugin and opens the share sheet: **Quick Share** (works without signal), Bluetooth, WhatsApp, email… The zip is named after the plugin's folder, so installing it on the other phone gives the same plugin (a later copy replaces the earlier one).
+- **QR link…** shows the plugin's download link as a QR code. Someone with signal scans it in QField: **Settings → Plugins → Install plugin from URL → QR icon**. For plugins on GitHub the link is the zip of the latest release (it is looked up when you open the dialog with signal, or comes from the last update check). Otherwise type or paste the link; **Check link** tests it, and a checked or typed link is remembered.
+- **Update to …** appears after **Check for updates** when a newer version exists.
+
+At the bottom:
+
+- **Check for updates** (needs signal):
+  - Plugins from QField's own plugin list: uses QField's update information, and the update comes from that list.
+  - Plugins whose homepage (in their `metadata.txt`) is a GitHub repository: compares the installed version with the repository's latest release, e.g. *Update available: 0.5.2*, *Up to date*, or *Newer than the latest release (0.8.0)* for a beta. The update installs the release's zip.
+  - Other plugins can't be checked.
+  - The results are kept, so they are still shown later without signal.
+- **Install from ZIP…** picks a plugin zip anywhere on the phone and installs it. It **works without signal**. QField's own *Install plugin from ZIP* is only enabled once QField has loaded its online plugin list, so it is greyed out without signal. Quick Share saves received files in **Download › Quick Share**. If the phone renamed a second copy (`name (1).zip`), the copy is installed under the plugin's real name. QField may ask whether to allow the new plugin.
+
+## Sending a plugin to someone without signal
+
+1. On your phone: Plugin Toolbox → the plugin → **Send zip…** → **Quick Share** → their phone.
+2. On their phone: accept the file. If they have Plugin Toolbox: **Install from ZIP…** → Download → Quick Share → the zip. With signal, QField's own **Settings → Plugins → ▾ → Install plugin from ZIP** works too.
+
+Send Plugin Toolbox itself the same way, so they can install the next plugins without signal.
+
+## Known limitations
+
+- Plugin Toolbox can't replace itself from a zip while it runs. Install a new copy with QField's own *Install plugin from ZIP*, or update it with **Check for updates**. During an update it switches off while it is replaced; if it doesn't come back, switch it on in QField's plugin list.
+- QField may refuse a zip of a plugin that is in its own plugin list. It wants those installed from the list.
+- Update checks only see GitHub releases (not development builds), and GitHub allows about 60 checks an hour without signing in.
+- This uses parts of QField that aren't an official plugin API (`pluginManager`, `sendCompressedFolderTo`), so a QField update could change them.
+- Plugins can read and change your projects. Share and install only plugins from people you trust.
+
+## License
+
+GPLv3
+
+## Author
+
+Tony Holmes — [github.com/TyHol](https://github.com/TyHol)
