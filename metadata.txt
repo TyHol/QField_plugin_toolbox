@@ -1,7 +1,7 @@
 [general]
 name=Plugin Toolbox
-description=Send installed QField plugins to people nearby — as a zip by Quick Share, Bluetooth, WhatsApp or email, or as a QR code of the plugin's download link — install plugins from a zip even without signal, check installed plugins for updates (QField's plugin list and GitHub releases), and switch plugins on or off, open their settings or uninstall them.
+description=Send installed QField plugins to people nearby — as a zip by Quick Share, Bluetooth, WhatsApp or email, or as a QR code of the plugin's download link — install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates (QField's plugin list and GitHub releases), and switch plugins on or off, open their settings or uninstall them.
 author=TYHOL
 icon=icon.svg
-version=0.3.0
+version=0.4.0
 homepage=https://github.com/TyHol/QField_plugin_toolbox
