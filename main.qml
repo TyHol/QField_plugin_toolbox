@@ -28,6 +28,9 @@ Item {
     id: plugin
 
     property var mainWindow: iface.mainWindow()
+    // Light blue buttons, so the page isn't mistaken for QField's own.
+    readonly property color _buttonColor:     "#4fc3f7"
+    readonly property color _buttonTextColor: "#01579b"
     readonly property string version: "0.4.0"
 
     // This plugin's folder name, which is its id in QField's plugin list.
@@ -845,6 +848,8 @@ Item {
 
                 QfButton {
                     Layout.fillWidth: true
+                    bgcolor: plugin._buttonColor
+                    color: enabled ? plugin._buttonTextColor : Theme.mainTextDisabledColor
                     text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
                     enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
                     onClicked: plugin.checkForUpdates()
@@ -853,30 +858,13 @@ Item {
                 QfButton {
                     id: installUrlButton
                     Layout.fillWidth: true
+                    bgcolor: plugin._buttonColor
+                    color: enabled ? plugin._buttonTextColor : Theme.mainTextDisabledColor
                     dropdown: true
                     text: qsTr("Install plugin from URL")
                     enabled: plugin._hasPluginManager && !plugin._busy
                     onClicked: plugin.openInstallUrl()
                     onDropdownClicked: managementMenu.popup(installUrlButton, installUrlButton.width - managementMenu.width, 0)
-                }
-
-                Rectangle {
-                    Layout.topMargin: 6
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: tipLabel.implicitHeight + 20
-                    radius: 8
-                    color: Theme.groupBoxBackgroundColor
-                    Label {
-                        id: tipLabel
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 10
-                        text: qsTr("Install plugin from ZIP (the arrow next to Install plugin from URL) works without signal; Quick Share saves received files in Download › Quick Share. Installing from a URL and checking for updates need signal. Install only plugins from people you trust: plugins can read and change your projects.")
-                        font: Theme.tipFont
-                        color: Theme.mainTextColor
-                        wrapMode: Text.WordWrap
-                    }
                 }
             }
         }
