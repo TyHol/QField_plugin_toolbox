@@ -31,7 +31,7 @@ Item {
     // Light blue buttons, so the page isn't mistaken for QField's own.
     readonly property color _buttonColor:     "#4fc3f7"
     readonly property color _buttonTextColor: "#01579b"
-    readonly property string version: "0.4.0"
+    readonly property string version: "0.4.1"
 
     // This plugin's folder name, which is its id in QField's plugin list.
     readonly property string _selfId: {
