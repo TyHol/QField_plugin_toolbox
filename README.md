@@ -18,7 +18,7 @@ Then switch **Plugin Toolbox** on in the plugin list. Plugin Toolbox has no butt
 
 ## Features
 
-The **Local Plugins** tab lists the installed plugins as QField's plugin page does: icon, name, author, and **Uninstall version …**. Each row has:
+The **Local Plugins** tab lists the installed plugins as QField's plugin page does: icon, name, author, and **Uninstall version …**. Next to the author is a link to the plugin's homepage (**GitHub page** for plugins on GitHub), if its `metadata.txt` gives one. Each row has:
 
 - **Settings icon** (sliders): opens the plugin's own settings. It only shows for plugins that have settings and are switched on.
 - **Update icon** (circular arrows): shows after **Check for updates** when a newer version exists. The line under the author says which version, e.g. *Update available: 0.6.0*. Tap the icon to install it.

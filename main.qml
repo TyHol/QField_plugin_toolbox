@@ -934,12 +934,18 @@ Item {
                                 Layout.columnSpan: 4
                                 Layout.fillWidth: true
                                 Label {
+                                    // "Authored by X · GitHub page", the link opening the plugin's homepage.
+                                    readonly property bool hasHome: /^https?:\/\/\S+$/i.test(phomepage)
                                     Layout.fillWidth: true
-                                    visible: pauthor !== ""
-                                    text: qsTr("Authored by %1").arg(pauthor)
+                                    visible: pauthor !== "" || hasHome
+                                    text: (pauthor !== "" ? qsTr("Authored by %1").arg(plugin._esc(pauthor)) : "")
+                                          + (pauthor !== "" && hasHome ? " · " : "")
+                                          + (hasHome ? "<a href='home'>" + (plugin._githubRepo(phomepage) ? qsTr("GitHub page") : qsTr("Homepage")) + "</a>" : "")
+                                    textFormat: Text.StyledText
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
+                                    onLinkActivated: Qt.openUrlExternally(phomepage)
                                 }
                                 Label {
                                     Layout.fillWidth: true
