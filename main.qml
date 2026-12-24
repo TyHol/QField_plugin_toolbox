@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Controls.Material.impl
 import QtQuick.Layouts
 import org.qfield
 import org.qgis
@@ -32,9 +34,12 @@ Item {
     id: plugin
 
     property var mainWindow: iface.mainWindow()
-    // Light blue buttons, so the page isn't mistaken for QField's own.
+    // Blue where QField's plugin page is green, so the page isn't mistaken
+    // for QField's own: light blue buttons, and a blue for links, icons,
+    // switches, tabs and text fields (lighter in the dark theme).
     readonly property color _buttonColor:     "#4fc3f7"
     readonly property color _buttonTextColor: "#01579b"
+    readonly property color _accentColor: Theme.darkTheme ? "#4fc3f7" : "#0288d1"
     readonly property string version: "0.5.0"
 
     // This plugin's folder name, which is its id in QField's plugin list.
@@ -69,6 +74,19 @@ Item {
         refreshPlugins()
         if (tabBar.currentIndex === 1) fetchGithubList(false)
         toolboxDialog.open()
+    }
+
+    // QField's search bar draws a green frame while you type in it. Its parts
+    // have no public names, so find the framed box and its text field.
+    function _blueFrame(bar) {
+        for (let i = 0; i < bar.children.length; i++) {
+            const box = bar.children[i]
+            if (!box || !box.border) continue
+            let field = null
+            for (let j = 0; j < box.children.length; j++)
+                if (box.children[j] && box.children[j].placeholderText !== undefined) field = box.children[j]
+            if (field) box.border.color = Qt.binding(() => bar.filterActive || field.activeFocus ? plugin._accentColor : "transparent")
+        }
     }
 
     function _json(text) {
@@ -810,6 +828,7 @@ Item {
         y: (parent.height - height) / 2
         closePolicy: Popup.CloseOnEscape
         focus: visible
+        Material.accent: plugin._accentColor
 
         Page {
             width: parent.width
@@ -840,6 +859,16 @@ Item {
                     model: [qsTr("Local Plugins"), qsTr("GitHub Plugins")]
                     currentIndex: 0
                     onClicked: if (currentIndex === 1) plugin.fetchGithubList(false)
+                    // QField's tab underline, in blue.
+                    highlight: Item {
+                        Rectangle {
+                            height: 2
+                            color: plugin._accentColor
+                            radius: 4
+                            width: parent.width
+                            anchors.bottom: parent.bottom
+                        }
+                    }
                 }
 
                 QfSearchBar {
@@ -849,6 +878,7 @@ Item {
                     Layout.preferredHeight: searchHeight
                     placeHolderText: qsTr("Search for plugin")
                     onSearchTermChanged: plugin._rebuildGithubList()
+                    Component.onCompleted: plugin._blueFrame(githubSearch)
                 }
 
                 ListView {
@@ -862,7 +892,7 @@ Item {
                     model: pluginsModel
                     flickableDirection: Flickable.VerticalFlick
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15 }
+                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15; color: plugin._accentColor }
 
                     // A row as in QField's plugin list (QfPluginItem), plus a
                     // share button and the update check's result.
@@ -909,7 +939,7 @@ Item {
                                 enabled: pupdate && !plugin._busy
                                 Layout.preferredWidth: pupdate ? Theme.toolButtonSize : 0
                                 iconSource: Theme.getThemeVectorIcon("ic_update_white_24dp")
-                                iconColor: Theme.mainColor
+                                iconColor: plugin._accentColor
                                 onClicked: plugin.updatePlugin(index)
                             }
                             QfToolButton {
@@ -923,11 +953,22 @@ Item {
                             // would be unloaded while its code runs), so the
                             // columns stay in place.
                             QfSwitch {
+                                id: onSwitch
                                 Layout.preferredWidth: implicitContentWidth
                                 checked: pon
                                 enabled: !pself
                                 opacity: pself ? 0 : 1
                                 onClicked: plugin.setPluginOn(pid, checked)
+                                // QField's switch, blue instead of green.
+                                indicator: SwitchIndicator {
+                                    control: onSwitch
+                                    x: onSwitch.leftPadding + (onSwitch.availableWidth - width) / 2
+                                    y: onSwitch.topPadding + (onSwitch.availableHeight - height) / 2
+                                    color: onSwitch.enabled ? (onSwitch.checked ? plugin._accentColor : Theme.controlBorderColor)
+                                                            : (onSwitch.checked ? Theme.mainTextDisabledColor : Theme.controlBorderColor)
+                                    border.color: onSwitch.enabled ? (onSwitch.checked ? plugin._accentColor : onSwitch.Material.switchUncheckedHandleColor)
+                                                                   : (onSwitch.checked ? onSwitch.Material.switchDisabledCheckedTrackColor : onSwitch.Material.switchDisabledUncheckedTrackBorderColor)
+                                }
                             }
 
                             ColumnLayout {
@@ -942,6 +983,7 @@ Item {
                                           + (pauthor !== "" && hasHome ? " · " : "")
                                           + (hasHome ? "<a href='home'>" + (plugin._githubRepo(phomepage) ? qsTr("GitHub page") : qsTr("Homepage")) + "</a>" : "")
                                     textFormat: Text.StyledText
+                                    linkColor: plugin._accentColor
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
@@ -961,7 +1003,7 @@ Item {
                                     text: pstatus
                                     font.pointSize: Theme.tipFont.pointSize
                                     font.bold: pupdate
-                                    color: pupdate ? Theme.mainColor : Theme.secondaryTextColor
+                                    color: pupdate ? plugin._accentColor : Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
                                 }
                                 Label {
@@ -972,6 +1014,7 @@ Item {
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
+                                    linkColor: plugin._accentColor
                                     onLinkActivated: plugin.askUninstall(pid, pname, pversion)
                                 }
                             }
@@ -1003,7 +1046,7 @@ Item {
                     model: githubModel
                     flickableDirection: Flickable.VerticalFlick
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15 }
+                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15; color: plugin._accentColor }
 
                     // A row as in QField's Available Plugins list (QfPluginItem).
                     delegate: Rectangle {
@@ -1048,7 +1091,7 @@ Item {
                                     visible: parent.canInstall && !parent.downloading
                                     enabled: !plugin._busy
                                     iconSource: Theme.getThemeVectorIcon(gstate === "update" ? "ic_update_white_24dp" : "ic_download_white_24dp")
-                                    iconColor: Theme.mainColor
+                                    iconColor: plugin._accentColor
                                     onClicked: plugin.installFromGithub(index)
                                 }
                                 BusyIndicator {
@@ -1068,6 +1111,7 @@ Item {
                                     font: Theme.tipFont
                                     color: Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
+                                    linkColor: plugin._accentColor
                                     onLinkActivated: Qt.openUrlExternally(ghomepage)
                                 }
                                 Label {
@@ -1086,7 +1130,7 @@ Item {
                                     textFormat: Text.PlainText
                                     font.pointSize: Theme.tipFont.pointSize
                                     font.bold: gstate === "update"
-                                    color: gstate === "update" ? Theme.mainColor : Theme.secondaryTextColor
+                                    color: gstate === "update" ? plugin._accentColor : Theme.secondaryTextColor
                                     wrapMode: Text.WordWrap
                                 }
                             }
@@ -1108,6 +1152,7 @@ Item {
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
+                    linkColor: plugin._accentColor
                     onLinkActivated: plugin.fetchGithubList(true)
                 }
 
@@ -1123,6 +1168,7 @@ Item {
                     font: Theme.tipFont
                     color: Theme.secondaryTextColor
                     wrapMode: Text.WordWrap
+                    linkColor: plugin._accentColor
                     onLinkActivated: plugin.fetchGithubList(true)
                 }
 
@@ -1207,6 +1253,7 @@ Item {
     }
     QfDialog {
         id: installUrlDialog
+        Material.accent: plugin._accentColor
         parent: mainWindow.contentItem
         title: qsTr("Install plugin from URL")
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -1253,6 +1300,7 @@ Item {
     }
     QfDialog {
         id: uninstallDialog
+        Material.accent: plugin._accentColor
         parent: mainWindow.contentItem
         title: qsTr("Uninstall plugin")
         standardButtons: Dialog.Yes | Dialog.Cancel
@@ -1274,6 +1322,7 @@ Item {
     }
     Dialog {
         id: linkDialog
+        Material.accent: plugin._accentColor
         parent: mainWindow.contentItem
         title: qsTr("Install link")
         standardButtons: Dialog.Close
