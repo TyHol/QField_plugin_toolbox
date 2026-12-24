@@ -3,5 +3,5 @@ name=Plugin Toolbox
 description=Send installed plugins to people nearby by Quick Share or a QR code, install plugins from a zip without signal, check for updates, and browse and install plugins on GitHub tagged qfield-plugin.
 author=TYHOL
 icon=icon.svg
-version=0.5.0
+version=0.5.1
 homepage=https://github.com/TyHol/QField_plugin_toolbox
