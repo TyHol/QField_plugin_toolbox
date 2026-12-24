@@ -808,6 +808,20 @@ Item {
         for (var r = 0; r < rows.length; r++) githubModel.append(rows[r])
     }
 
+    // The QR code of a GitHub plugin's zip link, for another phone to scan.
+    // No plugin id, so nothing typed in the dialog is saved: the list has the link.
+    function openGithubLink(i) {
+        var g = githubModel.get(i)
+        if (!g) return
+        linkDialog.pid = ""
+        linkDialog.pname = g.gname
+        linkDialog.premote = false
+        linkDialog.edited = false
+        linkField.text = g.gdownload
+        linkStatus.text = g.gversion !== "" ? _releaseLinkStatus({ latest: g.gversion }) : ""
+        linkDialog.open()
+    }
+
     function installFromGithub(i) {
         var g = githubModel.get(i)
         if (!g || _busy || !_hasPluginManager) return
@@ -1078,6 +1092,14 @@ Item {
                                     font: Theme.defaultFont
                                     color: Theme.mainTextColor
                                     wrapMode: Text.WordWrap
+                                }
+                                // QR code of the zip's link, to show to another phone.
+                                QfToolButton {
+                                    Layout.preferredWidth: Theme.toolButtonSize
+                                    Layout.preferredHeight: Theme.toolButtonSize
+                                    iconSource: Theme.getThemeVectorIcon("ic_qr_code_black_24dp")
+                                    iconColor: Theme.mainTextColor
+                                    onClicked: plugin.openGithubLink(index)
                                 }
                             }
                             // Install (or update), then a spinner while it downloads.

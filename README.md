@@ -47,6 +47,7 @@ The second tab lists QField plugins published on GitHub that aren't in QField's 
 - **Download icon**: installs the plugin from the zip of its latest release. QField may ask whether to allow it.
 - **Update icon**: an older version is installed. The line under the description says which version is available.
 - *Installed, version …*: it is installed already.
+- **QR icon**: shows the link of the plugin's zip as a QR code, so another phone with signal can scan it in QField (**Settings → Plugins → Install plugin from URL → QR icon**) and install the plugin without this one.
 - The list needs signal the first time. The last one fetched is kept, so it is still shown without signal. It is fetched again when the tab is opened more than half an hour later, or with **Refresh** under the list.
 
 A plugin is listed when its GitHub repository has the topic `qfield-plugin` and its latest release has a zip QField can install (`main.qml` at the top of the zip, or in one folder). Plugins in QField's own list are left out: install those from QField's *Available Plugins* tab, as QField refuses them from other links. The name, icon, description and version shown come from the `metadata.txt` in the release's zip.
