@@ -1,4 +1,5 @@
 # Plugin Toolbox — QField Plugin
+**!!Plugins can read and change your projects. Share and install only plugins from people you trust!!**
 
 Share your installed QField plugins with people nearby, install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates, browse and install QField plugins published on GitHub, and switch plugins on or off, open their settings or uninstall them.
 Based on familiar layout of the the native plugin manager.
@@ -75,7 +76,7 @@ Send Plugin Toolbox itself the same way, so they can install the next plugins wi
 - Update checks only see GitHub releases (not development builds), and GitHub allows about 60 checks an hour without signing in.
 - The GitHub Plugins list is up to a day old, and nobody reviews the plugins in it.
 - This uses parts of QField that aren't an official plugin API (`pluginManager`, `sendCompressedFolderTo`), so a QField update could change them.
-- Plugins can read and change your projects. Share and install only plugins from people you trust.
+- **Plugins can read and change your projects. Share and install only plugins from people you trust.**
 
 ## License
 
