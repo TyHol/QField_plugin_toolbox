@@ -16,6 +16,11 @@ https://github.com/TyHol/QField_plugin_toolbox/releases/latest/download/QField_p
 
 Then switch **Plugin Toolbox** on in the plugin list. Plugin Toolbox has no button on the map: open it from **Settings → Plugins** with the settings icon (sliders) next to **Plugin Toolbox**. It opens on top of QField's plugin page and looks like it.
 
+## How it finds updates and plugins
+
+- **Updates**: a plugin whose `metadata.txt` has `homepage=https://github.com/<owner>/<repo>` is compared with that repository's latest GitHub release. Plugins from QField's own list use QField's update information.
+- **GitHub plugins**: repositories with the topic `qfield-plugin` and a release with the plugin's zip attached are listed. The list is rebuilt daily.
+
 ## Features
 
 The **Local Plugins** tab lists the installed plugins as QField's plugin page does: icon, name, author, and **Uninstall version …**. Next to the author is a link to the plugin's homepage (**GitHub page** for plugins on GitHub), if its `metadata.txt` gives one. Each row has:
@@ -65,7 +70,6 @@ Send Plugin Toolbox itself the same way, so they can install the next plugins wi
 
 ## Known limitations
 
-- Plugin Toolbox has no switch or uninstall link for itself, since it would be unloaded while its own code runs. Switch it off or remove it in QField's plugin list.
 - Plugin Toolbox can't replace itself from a zip while it runs. Install a new copy with QField's own *Install plugin from ZIP*, or update it with **Check for updates**. During an update it switches off while it is replaced; if it doesn't come back, switch it on in QField's plugin list.
 - QField may refuse a zip of a plugin that is in its own plugin list. It wants those installed from the list.
 - Update checks only see GitHub releases (not development builds), and GitHub allows about 60 checks an hour without signing in.
