@@ -40,7 +40,7 @@ Item {
     readonly property color _buttonColor:     "#4fc3f7"
     readonly property color _buttonTextColor: "#01579b"
     readonly property color _accentColor: Theme.darkTheme ? "#4fc3f7" : "#0288d1"
-    readonly property string version: "0.5.1"
+    readonly property string version: "0.5.2"
 
     // This plugin's folder name, which is its id in QField's plugin list.
     readonly property string _selfId: {
