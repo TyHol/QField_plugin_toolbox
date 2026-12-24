@@ -1,7 +1,7 @@
 # Plugin Toolbox — QField Plugin
 
 Share your installed QField plugins with people nearby, install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates, browse and install QField plugins published on GitHub, and switch plugins on or off, open their settings or uninstall them.
-
+Based on familiar layout of the the native plugin manager.
 Tested with QField 4.4.1 on Android.
 
 ## Installation
