@@ -22,6 +22,10 @@ import Theme
 // Updates: plugins from QField's own list use QField's update information;
 // plugins whose homepage is a GitHub repository are compared with its latest
 // release, whose zip is then installed (pluginManager.installFromUrl).
+// GitHub Plugins tab: plugins on GitHub tagged qfield-plugin, with a release
+// QField can install, that aren't in QField's own list. The list is built
+// once a day on GitHub (tools/build_github_plugins.py, run by
+// .github/workflows/github-plugins.yml), so the phone fetches one small file.
 // It opens from QField → Settings → Plugins → the settings icon of Plugin
 // Toolbox, and is laid out like that page.
 Item {
@@ -31,7 +35,7 @@ Item {
     // Light blue buttons, so the page isn't mistaken for QField's own.
     readonly property color _buttonColor:     "#4fc3f7"
     readonly property color _buttonTextColor: "#01579b"
-    readonly property string version: "0.4.1"
+    readonly property string version: "0.5.0"
 
     // This plugin's folder name, which is its id in QField's plugin list.
     readonly property string _selfId: {
@@ -50,6 +54,8 @@ Item {
         category: "PluginToolbox"
         property string links:   "{}"   // { plugin id: download link typed by the user }
         property string updates: "{}"   // { plugin id: { latest, link, error, time } } from GitHub
+        property string githubList: ""  // the GitHub Plugins list as last fetched: { generated, plugins }
+        property real githubFetched: 0  // when it was fetched (ms since 1970)
     }
 
     // QField shows a settings icon next to plugins that have this function;
@@ -61,6 +67,7 @@ Item {
     function openToolbox() {
         if (!_busy) statusLabel.text = ""
         refreshPlugins()
+        if (tabBar.currentIndex === 1) fetchGithubList(false)
         toolboxDialog.open()
     }
 
@@ -124,6 +131,7 @@ Item {
         rows.sort(function(a, b) { return a.pname.toLowerCase().localeCompare(b.pname.toLowerCase()) })
         pluginsModel.clear()
         for (var r = 0; r < rows.length; r++) pluginsModel.append(rows[r])
+        _rebuildGithubList()
     }
 
     function _rowIndex(pid) {
@@ -651,6 +659,7 @@ Item {
     function _installEnded(uuid, error) {
         _busy = false
         _installValue = 0
+        _githubDownloading = ""
         var zip = _installZip
         _installZip = ""
         if (uuid) {
@@ -664,6 +673,129 @@ Item {
             statusLabel.text = qsTr("Not installed: %1").arg(error || qsTr("unknown error"))
             if (zip) platformUtilities.rmFile(zip)   // QField leaves files that aren't zips
         }
+    }
+
+    // ── GitHub Plugins tab ───────────────────────────────────────────────────
+    // Plugins on GitHub tagged qfield-plugin with a release QField can install,
+    // that aren't in QField's own list. The list is built once a day on GitHub,
+    // so the phone fetches one small file; the last one is kept for use without
+    // signal. Installing uses the release's zip, as Install plugin from URL does.
+    readonly property string _githubListUrl: "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/github_plugins.json"
+    ListModel { id: githubModel }
+    // gid, gname, gversion, gauthor, gdescription, gicon, gdownload, ghomepage,
+    // gstate ("": not installed, "installed", "update", "other": installed under
+    // another name), gstatus (the line under the description)
+    property bool   _githubFetching: false
+    property string _githubError: ""
+    property string _githubDownloading: ""   // the plugin being installed from this tab
+    property string _githubGenerated: ""     // the list's date
+    property int    _githubCount: 0          // plugins in the list, whatever the search
+    property var    _githubXhr: null
+
+    // force: even if the list was fetched less than half an hour ago
+    function fetchGithubList(force) {
+        if (_githubFetching) return
+        if (!force && toolboxSettings.githubList !== "" && Date.now() - toolboxSettings.githubFetched < 30 * 60 * 1000) return
+        var xhr = new XMLHttpRequest()
+        _githubXhr = xhr
+        _githubFetching = true
+        _githubError = ""
+        githubTimeout.restart()
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE || xhr !== plugin._githubXhr) return
+            plugin._githubDone(xhr.status, xhr.responseText)
+        }
+        xhr.open("GET", _githubListUrl)
+        xhr.send()
+    }
+
+    function _githubDone(status, text) {
+        githubTimeout.stop()
+        _githubXhr = null
+        _githubFetching = false
+        var list = null
+        if (status === 200) {
+            try { list = JSON.parse(text) } catch (e) {}
+        }
+        if (list && Array.isArray(list.plugins)) {
+            toolboxSettings.githubList = JSON.stringify({ generated: String(list.generated || ""), plugins: list.plugins })
+            toolboxSettings.githubFetched = Date.now()
+        } else {
+            _githubError = status === 0 ? qsTr("Couldn't fetch the list — no connection?")
+                         : status === 200 ? qsTr("Couldn't read the list.")
+                         : qsTr("Couldn't fetch the list (HTTP %1).").arg(status)
+        }
+        _rebuildGithubList()
+    }
+
+    Timer {
+        id: githubTimeout
+        interval: 20000
+        onTriggered: {
+            var x = plugin._githubXhr
+            if (!x) return
+            plugin._githubDone(0, "")    // first, so the abort's answer is ignored
+            try { x.abort() } catch (e) {}
+        }
+    }
+
+    function _normHome(h) { return String(h || "").trim().toLowerCase().replace(/(\.git)?\/*$/, "") }
+    function _esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+
+    // The list, filtered by the search, with what is installed already.
+    function _rebuildGithubList() {
+        var byId = {}, byHome = {}
+        for (var i = 0; i < pluginsModel.count; i++) {
+            var p = pluginsModel.get(i)
+            var mine = { name: p.pname, version: p.pversion }
+            byId[p.pid.toLowerCase()] = mine
+            if (_githubRepo(p.phomepage)) byHome[_normHome(p.phomepage)] = mine
+        }
+        var stored = _json(toolboxSettings.githubList)
+        var list = Array.isArray(stored.plugins) ? stored.plugins : []
+        _githubGenerated = String(stored.generated || "").substring(0, 10)
+        _githubCount = list.length
+        var term = githubSearch.searchTerm.trim().toLowerCase()
+        var rows = []
+        for (var k = 0; k < list.length; k++) {
+            var g = list[k]
+            if (!g || !g.uuid || !g.download) continue
+            if (term && [g.name, g.description, g.author, g.uuid].join(" ").toLowerCase().indexOf(term) < 0) continue
+            var have = byId[String(g.uuid).toLowerCase()]
+            var other = have ? null : byHome[_normHome(g.homepage)]
+            var version = _cleanVersion(g.version)
+            var state = "", status = ""
+            if (have) {
+                if (_compareVersions(have.version, version) === -1) {
+                    state = "update"
+                    status = qsTr("Update available: %1 (installed: %2)").arg(version).arg(have.version)
+                } else {
+                    state = "installed"
+                    status = have.version ? qsTr("Installed, version %1").arg(have.version) : qsTr("Installed")
+                }
+            } else if (other) {
+                state = "other"
+                status = qsTr("Installed as %1. This release would install as a second copy (%2).").arg(other.name).arg(g.uuid)
+            } else {
+                status = [version ? qsTr("Version %1").arg(version) : "",
+                          g.released ? qsTr("released %1").arg(g.released) : "",
+                          g.stars > 0 ? "★ " + g.stars : ""].filter(function(t) { return t !== "" }).join(" · ")
+            }
+            rows.push({ gid: String(g.uuid), gname: String(g.name || g.uuid), gversion: version,
+                        gauthor: String(g.author || ""), gdescription: String(g.description || ""),
+                        gicon: String(g.icon || ""), gdownload: String(g.download),
+                        ghomepage: String(g.homepage || ""), gstate: state, gstatus: status })
+        }
+        githubModel.clear()
+        for (var r = 0; r < rows.length; r++) githubModel.append(rows[r])
+    }
+
+    function installFromGithub(i) {
+        var g = githubModel.get(i)
+        if (!g || _busy || !_hasPluginManager) return
+        _githubDownloading = g.gid
+        installFromLink(g.gdownload)
+        if (!_busy) _githubDownloading = ""
     }
 
     // ── The toolbox page ─────────────────────────────────────────────────────
@@ -700,11 +832,30 @@ Item {
                 height: parent.height
                 spacing: 4
 
+                // As on QField's plugin page; the second tab is Plugin Toolbox's own.
+                QfTabBar {
+                    id: tabBar
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: defaultHeight
+                    model: [qsTr("Local Plugins"), qsTr("GitHub Plugins")]
+                    currentIndex: 0
+                    onClicked: if (currentIndex === 1) plugin.fetchGithubList(false)
+                }
+
+                QfSearchBar {
+                    id: githubSearch
+                    visible: tabBar.currentIndex === 1
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: searchHeight
+                    placeHolderText: qsTr("Search for plugin")
+                    onSearchTermChanged: plugin._rebuildGithubList()
+                }
+
                 ListView {
                     id: pluginList
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    visible: count > 0
+                    visible: tabBar.currentIndex === 0 && count > 0
                     leftMargin: 6
                     rightMargin: 8
                     clip: true
@@ -826,13 +977,147 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.margins: 20
-                    visible: pluginList.count === 0
+                    visible: tabBar.currentIndex === 0 && pluginList.count === 0
                     text: plugin._hasPluginManager ? qsTr("No installed plugins found.") : qsTr("This QField version doesn't let plugins see the installed plugins.")
                     font: Theme.defaultFont
                     color: Theme.mainTextColor
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
+                }
+
+                ListView {
+                    id: githubList
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: tabBar.currentIndex === 1 && count > 0
+                    leftMargin: 6
+                    rightMargin: 8
+                    clip: true
+                    model: githubModel
+                    flickableDirection: Flickable.VerticalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: QfScrollBar { verticalPadding: 15 }
+
+                    // A row as in QField's Available Plugins list (QfPluginItem).
+                    delegate: Rectangle {
+                        width: parent ? parent.width : 10
+                        height: githubGrid.height + 10
+                        color: "transparent"
+
+                        GridLayout {
+                            id: githubGrid
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            columns: 2
+                            columnSpacing: 0
+                            rowSpacing: 2
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Image {
+                                    Layout.preferredWidth: 24
+                                    Layout.preferredHeight: 24
+                                    source: plugin._iconUrl(gicon)
+                                    fillMode: Image.PreserveAspectFit
+                                    mipmap: true
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: gname
+                                    textFormat: Text.PlainText
+                                    font: Theme.defaultFont
+                                    color: Theme.mainTextColor
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            // Install (or update), then a spinner while it downloads.
+                            Item {
+                                readonly property bool downloading: plugin._busy && plugin._githubDownloading === gid
+                                readonly property bool canInstall: gstate === "" || gstate === "update"
+                                Layout.preferredWidth: canInstall || downloading ? Theme.toolButtonSize : 0
+                                Layout.preferredHeight: Theme.toolButtonSize
+                                QfToolButton {
+                                    anchors.fill: parent
+                                    visible: parent.canInstall && !parent.downloading
+                                    enabled: !plugin._busy
+                                    iconSource: Theme.getThemeVectorIcon(gstate === "update" ? "ic_update_white_24dp" : "ic_download_white_24dp")
+                                    iconColor: Theme.mainColor
+                                    onClicked: plugin.installFromGithub(index)
+                                }
+                                BusyIndicator {
+                                    anchors.fill: parent
+                                    visible: running
+                                    running: parent.downloading
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.columnSpan: 2
+                                Layout.fillWidth: true
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: (gauthor !== "" ? qsTr("Authored by %1").arg(plugin._esc(gauthor)) + " · " : "")
+                                          + "<a href='home'>" + qsTr("GitHub page") + "</a>"
+                                    font: Theme.tipFont
+                                    color: Theme.secondaryTextColor
+                                    wrapMode: Text.WordWrap
+                                    onLinkActivated: Qt.openUrlExternally(ghomepage)
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: text !== ""
+                                    text: gdescription
+                                    textFormat: Text.PlainText
+                                    font: Theme.tipFont
+                                    color: Theme.secondaryTextColor
+                                    wrapMode: Text.WordWrap
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: text !== ""
+                                    text: gstatus
+                                    textFormat: Text.PlainText
+                                    font.pointSize: Theme.tipFont.pointSize
+                                    font.bold: gstate === "update"
+                                    color: gstate === "update" ? Theme.mainColor : Theme.secondaryTextColor
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.margins: 20
+                    visible: tabBar.currentIndex === 1 && githubList.count === 0
+                    text: plugin._githubFetching ? qsTr("Fetching the list of plugins on GitHub…")
+                        : plugin._githubError !== "" && plugin._githubCount === 0 ? plugin._githubError + " <a href='refresh'>" + qsTr("Try again") + "</a>"
+                        : githubSearch.searchTerm.trim() !== "" ? qsTr("No plugin in the list matches your search.")
+                        : qsTr("The list is empty.")
+                    font: Theme.defaultFont
+                    color: Theme.mainTextColor
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    onLinkActivated: plugin.fetchGithubList(true)
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 6
+                    Layout.rightMargin: 6
+                    visible: tabBar.currentIndex === 1
+                    text: qsTr("Plugins on GitHub tagged <i>qfield-plugin</i> that aren't in QField's own list. QField hasn't checked them: install only plugins from people you trust.")
+                          + (plugin._githubGenerated !== "" ? " " + qsTr("List of %1.").arg(plugin._githubGenerated) : "")
+                          + (plugin._githubError !== "" && plugin._githubCount > 0 ? " " + plugin._githubError : "")
+                          + " " + (plugin._githubFetching ? qsTr("Fetching…") : "<a href='refresh'>" + qsTr("Refresh") + "</a>")
+                    font: Theme.tipFont
+                    color: Theme.secondaryTextColor
+                    wrapMode: Text.WordWrap
+                    onLinkActivated: plugin.fetchGithubList(true)
                 }
 
                 Label {
@@ -850,6 +1135,7 @@ Item {
                     Layout.fillWidth: true
                     bgcolor: plugin._buttonColor
                     color: enabled ? plugin._buttonTextColor : Theme.mainTextDisabledColor
+                    visible: tabBar.currentIndex === 0
                     text: plugin._checking ? qsTr("Checking…") : qsTr("Check for updates")
                     enabled: !plugin._checking && !plugin._busy && pluginsModel.count > 0
                     onClicked: plugin.checkForUpdates()

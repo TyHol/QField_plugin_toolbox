@@ -1,0 +1,52 @@
+name: GitHub plugins list
+
+# Builds the list on Plugin Toolbox's "GitHub Plugins" tab (tools/build_github_plugins.py)
+# once a day, and publishes it on the plugin-index branch. That branch holds only the list and
+# the icons it needs, in one commit that each run replaces. Run it by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to push the plugin-index branch
+  actions: write    # to keep the daily schedule switched on
+
+concurrency:
+  group: github-plugins-list
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the list
+        run: |
+          INDEX="$RUNNER_TEMP/index"
+          mkdir -p "$INDEX/icons"
+          python3 tools/build_github_plugins.py --out "$INDEX/github_plugins.json" \
+            --icons-dir "$INDEX/icons" \
+            --icons-url "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/plugin-index/icons/"
+
+      - name: Publish it on the plugin-index branch
+        working-directory: ${{ runner.temp }}/index
+        run: |
+          printf '%s\n' "The list on Plugin Toolbox's GitHub Plugins tab, rebuilt every day by" \
+            ".github/workflows/github-plugins.yml on the main branch. Don't edit: each run replaces it." > README.md
+          git init -q -b plugin-index
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "GitHub plugins list, $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" plugin-index
+
+      # GitHub switches scheduled workflows off after 60 days without activity in the repository.
+      - name: Keep the daily schedule on
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/github-plugins.yml/enable" || true

@@ -1,6 +1,6 @@
 # Plugin Toolbox — QField Plugin
 
-Share your installed QField plugins with people nearby, install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates, and switch plugins on or off, open their settings or uninstall them.
+Share your installed QField plugins with people nearby, install plugins from a zip even without signal or from a link or QR code, check installed plugins for updates, browse and install QField plugins published on GitHub, and switch plugins on or off, open their settings or uninstall them.
 
 Tested with QField 4.4.1 on Android.
 
@@ -18,7 +18,7 @@ Then switch **Plugin Toolbox** on in the plugin list. Plugin Toolbox has no butt
 
 ## Features
 
-The page lists the installed plugins as QField's plugin page does: icon, name, author, and **Uninstall version …**. Each row has:
+The **Local Plugins** tab lists the installed plugins as QField's plugin page does: icon, name, author, and **Uninstall version …**. Each row has:
 
 - **Settings icon** (sliders): opens the plugin's own settings. It only shows for plugins that have settings and are switched on.
 - **Update icon** (circular arrows): shows after **Check for updates** when a newer version exists. The line under the author says which version, e.g. *Update available: 0.6.0*. Tap the icon to install it.
@@ -40,6 +40,21 @@ At the bottom:
   - **Install plugin from ZIP** picks a plugin zip anywhere on the phone and installs it. It **works without signal**. QField's own *Install plugin from ZIP* is only enabled once QField has loaded its online plugin list, so it is greyed out without signal. Quick Share saves received files in **Download › Quick Share**. If the phone renamed a second copy (`name (1).zip`), the copy is installed under the plugin's real name. QField may ask whether to allow the new plugin.
   - **Clear remembered permissions** makes QField forget the *Allow* or *Deny* answers (given with *Remember my choice*) for the plugins that are switched off. QField asks again when one of them is switched on.
 
+## GitHub Plugins tab
+
+The second tab lists QField plugins published on GitHub that aren't in QField's own plugin list. It is laid out like QField's *Available Plugins* tab: icon, name, author, a link to the plugin's GitHub page, its description and version. Search it with the box at the top.
+
+- **Download icon**: installs the plugin from the zip of its latest release. QField may ask whether to allow it.
+- **Update icon**: an older version is installed. The line under the description says which version is available.
+- *Installed, version …*: it is installed already.
+- The list needs signal the first time. The last one fetched is kept, so it is still shown without signal. It is fetched again when the tab is opened more than half an hour later, or with **Refresh** under the list.
+
+A plugin is listed when its GitHub repository has the topic `qfield-plugin` and its latest release has a zip QField can install (`main.qml` at the top of the zip, or in one folder). Plugins in QField's own list are left out: install those from QField's *Available Plugins* tab, as QField refuses them from other links. The name, icon, description and version shown come from the `metadata.txt` in the release's zip.
+
+The list is built once a day on GitHub, by `.github/workflows/github-plugins.yml` running `tools/build_github_plugins.py`, and published on this repository's [`plugin-index`](https://github.com/TyHol/QField_plugin_toolbox/tree/plugin-index) branch. So the phone downloads one small file rather than asking GitHub about every plugin, and a new release shows up within a day.
+
+**Plugin authors**: to be listed, add the topic `qfield-plugin` to your repository (the cog next to *About* on its GitHub page) and publish a release with your plugin's zip attached. The `skipped` part of the [list](https://github.com/TyHol/QField_plugin_toolbox/blob/plugin-index/github_plugins.json) says why a repository with the topic isn't listed.
+
 ## Sending a plugin to someone without signal
 
 1. On your phone: Plugin Toolbox → the plugin's share icon → **Send zip…** → **Quick Share** → their phone.
@@ -53,6 +68,7 @@ Send Plugin Toolbox itself the same way, so they can install the next plugins wi
 - Plugin Toolbox can't replace itself from a zip while it runs. Install a new copy with QField's own *Install plugin from ZIP*, or update it with **Check for updates**. During an update it switches off while it is replaced; if it doesn't come back, switch it on in QField's plugin list.
 - QField may refuse a zip of a plugin that is in its own plugin list. It wants those installed from the list.
 - Update checks only see GitHub releases (not development builds), and GitHub allows about 60 checks an hour without signing in.
+- The GitHub Plugins list is up to a day old, and nobody reviews the plugins in it.
 - This uses parts of QField that aren't an official plugin API (`pluginManager`, `sendCompressedFolderTo`), so a QField update could change them.
 - Plugins can read and change your projects. Share and install only plugins from people you trust.
 
