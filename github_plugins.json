@@ -1,0 +1,642 @@
+{
+ "generated": "2026-12-26T10:22:57Z",
+ "topic": "qfield-plugin",
+ "plugins": [
+  {
+   "uuid": "qfield-amap-nav",
+   "name": "AMAP NAV",
+   "description": "在QField中使用高德地图进行导航",
+   "author": "liuxs.pro",
+   "icon": "https://raw.githubusercontent.com/liuxspro/qfield-amap-nav/v0.0.3/icon.svg",
+   "version": "0.0.3",
+   "download": "https://github.com/liuxspro/qfield-amap-nav/releases/download/v0.0.3/qfield-amap-nav.zip",
+   "homepage": "https://github.com/liuxspro/qfield-amap-nav",
+   "release": "v0.0.3",
+   "released": "2024-07-27",
+   "stars": 1,
+   "repository": "liuxspro/qfield-amap-nav"
+  },
+  {
+   "uuid": "qfield-CloudSyncNotifier",
+   "name": "CloudSyncNotifier",
+   "description": "A popup will show up when there is a waiting cloud synchronization.",
+   "author": "woouuppss",
+   "icon": "https://avatars.githubusercontent.com/u/51786331?v=4&s=64",
+   "version": "0.1",
+   "download": "https://github.com/woupss/qfield-CloudSyncNotifier/releases/download/v0.1/qfield-CloudSyncNotifier.zip",
+   "homepage": "https://github.com/woupss/qfield-CloudSyncNotifier",
+   "release": "v0.1",
+   "released": "2026-07-31",
+   "stars": 1,
+   "repository": "woupss/qfield-CloudSyncNotifier"
+  },
+  {
+   "uuid": "cogo_linea",
+   "name": "COGO linea A-B",
+   "description": "Punti sulla retta A-B con distanze al suolo (piano ENU locale). Punto medio, distanza da A o B, divisione in N parti, punti a passo fisso, progressiva e scostamento, piede della perpendicolare, angolo e distanza, intersezione distanza-distanza.",
+   "author": "Mauro Bettella",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/cogo_linea.svg",
+   "version": "0.8.0",
+   "download": "https://github.com/bettellam/qfield-cogo/releases/download/v0.8.0/cogo_linea-v0.8.0.zip",
+   "homepage": "https://github.com/bettellam/qfield-cogo",
+   "release": "v0.8.0",
+   "released": "2026-11-01",
+   "stars": 0,
+   "repository": "bettellam/qfield-cogo"
+  },
+  {
+   "uuid": "Conversion_tools",
+   "name": "Conversion_tools",
+   "description": "Coordinate conversion and navigation: Irish Grid, UK Grid, MGRS, Plus Code and custom EPSG CRS. Captures screen centre or GPS position, makes and scans geo: QR codes, and adds grid reference search to the locator.",
+   "author": "tyhol",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/Conversion_tools.svg",
+   "version": "2.6.2",
+   "download": "https://github.com/TyHol/Qfield_Convert_Coords/releases/download/v2.6.2/Conversion_tools.zip",
+   "homepage": "https://github.com/TyHol/Qfield_Convert_Coords",
+   "release": "v2.6.2",
+   "released": "2026-12-23",
+   "stars": 1,
+   "repository": "TyHol/Qfield_Convert_Coords"
+  },
+  {
+   "uuid": "CopyMoveDeleteFeatures",
+   "name": "CopyMoveDeleteFeatures",
+   "description": "Delete, copy or move features between editable layers. Pick them with an expression built from a field/operator/value picker, then review the matches in a checklist. Copy and move run in batches you can cancel.",
+   "author": "TYHOL",
+   "icon": "https://raw.githubusercontent.com/TyHol/CopyMoveDeleteFeatures/v0.6/icon.svg",
+   "version": "0.6",
+   "download": "https://github.com/TyHol/CopyMoveDeleteFeatures/releases/download/v0.6/CopyMoveDeleteFeatures.zip",
+   "homepage": "https://github.com/TyHol/CopyMoveDeleteFeatures",
+   "release": "v0.6",
+   "released": "2026-06-03",
+   "stars": 0,
+   "repository": "TyHol/CopyMoveDeleteFeatures"
+  },
+  {
+   "uuid": "DeleteViaDropdown",
+   "name": "Delete_Via_Dropdown",
+   "description": "Will delete ALL features in a selected (editable) layer - use with caution! (Suggest a filtered layer with disposable features)",
+   "author": "tyhol",
+   "icon": "https://raw.githubusercontent.com/TyHol/DeleteViaDropdown/v0.3/icon.svg",
+   "version": "0.3",
+   "download": "https://github.com/TyHol/DeleteViaDropdown/releases/download/v0.3/DeleteViaDropdown.zip",
+   "homepage": "https://github.com/TyHol/DeleteViaDropdown",
+   "release": "v0.3",
+   "released": "2025-06-09",
+   "stars": 2,
+   "repository": "TyHol/DeleteViaDropdown"
+  },
+  {
+   "uuid": "qfield-DriveMe",
+   "name": "DriveMe",
+   "description": "QField drive you with OSRM",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-DriveMe/v0.7/icon.svg",
+   "version": "0.7",
+   "download": "https://github.com/woupss/qfield-DriveMe/releases/download/v0.7/qfield-DriveMe.zip",
+   "homepage": "https://github.com/woupss/qfield-DriveMe",
+   "release": "v0.7",
+   "released": "2026-04-11",
+   "stars": 1,
+   "repository": "woupss/qfield-DriveMe"
+  },
+  {
+   "uuid": "FeelGood-EasyGrid-main",
+   "name": "FeelGood EasyGrid",
+   "description": "Browse and download PROJ geoid/datum-shift grid files straight into QField's proj folder.",
+   "author": "FeelGood GeoSolutions",
+   "icon": "https://raw.githubusercontent.com/FeelGood-GeoSolutions/FeelGood-EasyGrid/V1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/FeelGood-GeoSolutions/FeelGood-EasyGrid/releases/download/V1.0/FeelGood-EasyGrid-V1.0.zip",
+   "homepage": "https://github.com/FeelGood-GeoSolutions/FeelGood-EasyGrid",
+   "release": "V1.0",
+   "released": "2026-06-15",
+   "stars": 2,
+   "repository": "FeelGood-GeoSolutions/FeelGood-EasyGrid"
+  },
+  {
+   "uuid": "FeelGood-OneTapMeasurement-main",
+   "name": "FeelGood OneTapMeasurement",
+   "description": "Create a point with default values and (optionally) take a picture — all in one tap!",
+   "author": "FeelGood GeoSolutions",
+   "icon": "https://raw.githubusercontent.com/FeelGood-GeoSolutions/FeelGood-OneTapMeasurement/1.1.0/icons/camera_icon.svg",
+   "version": "1.1.0",
+   "download": "https://github.com/FeelGood-GeoSolutions/FeelGood-OneTapMeasurement/releases/download/1.1.0/FeelGood-OneTapMeasurement-main.zip",
+   "homepage": "https://github.com/FeelGood-GeoSolutions/FeelGood-OneTapMeasurement",
+   "release": "1.1.0",
+   "released": "2025-11-26",
+   "stars": 2,
+   "repository": "FeelGood-GeoSolutions/FeelGood-OneTapMeasurement"
+  },
+  {
+   "uuid": "FeelGood-UITweaker-main",
+   "name": "FeelGood UITweaker",
+   "description": "Allows users to adjust and customize select UI elements to improve usability and accessibility.",
+   "author": "FeelGood GeoSolutions",
+   "icon": "https://raw.githubusercontent.com/FeelGood-GeoSolutions/FeelGood-UITweaker/V0.5/icon.svg",
+   "version": "0.5",
+   "download": "https://github.com/FeelGood-GeoSolutions/FeelGood-UITweaker/releases/download/V0.5/FeelGood-UITweaker-main.zip",
+   "homepage": "https://github.com/FeelGood-GeoSolutions/FeelGood-UITweaker",
+   "release": "V0.5",
+   "released": "2026-05-06",
+   "stars": 3,
+   "repository": "FeelGood-GeoSolutions/FeelGood-UITweaker"
+  },
+  {
+   "uuid": "qfield-filter-plugin",
+   "name": "Filter",
+   "description": "filter your features",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-filter-plugin/v2.1/icon.svg",
+   "version": "2.1",
+   "download": "https://github.com/woupss/qfield-filter-plugin/releases/download/v2.1/qfield-filter-plugin.zip",
+   "homepage": "https://github.com/woupss/qfield-filter-plugin",
+   "release": "v2.1",
+   "released": "2026-07-28",
+   "stars": 5,
+   "repository": "woupss/qfield-filter-plugin"
+  },
+  {
+   "uuid": "FlashyForms",
+   "name": "Flashy Forms",
+   "description": "Feature-form feedback: number, checkbox and slider fields flash green, beep and vibrate when the value goes up, red when it goes down, and warn at their limits. Colour-blind friendly colours; every effect adjustable.",
+   "author": "TYHOL",
+   "icon": "https://raw.githubusercontent.com/TyHol/FlashyForms/v0.1.1/icon.svg",
+   "version": "0.1.1",
+   "download": "https://github.com/TyHol/FlashyForms/releases/download/v0.1.1/FlashyForms.zip",
+   "homepage": "https://github.com/TyHol/FlashyForms",
+   "release": "v0.1.1",
+   "released": "2026-12-22",
+   "stars": 0,
+   "repository": "TyHol/FlashyForms"
+  },
+  {
+   "uuid": "qfield-geometryless-addition-plugin",
+   "name": "Geometryless Addition",
+   "description": "Add geometryless features",
+   "author": "OPENGIS.ch",
+   "icon": "https://raw.githubusercontent.com/opengisch/qfield-geometryless-addition/v1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/opengisch/qfield-geometryless-addition/releases/download/v1.0/qfield-geometryless-addition-plugin.zip",
+   "homepage": "https://github.com/opengisch/qfield-geometryless-addition",
+   "release": "v1.0",
+   "released": "2024-09-07",
+   "stars": 5,
+   "repository": "opengisch/qfield-geometryless-addition"
+  },
+  {
+   "uuid": "qfield-geomorless",
+   "name": "geomorless",
+   "description": "Add point, polygons lines and non geometric features with on click",
+   "author": "tyhol",
+   "icon": "https://raw.githubusercontent.com/TyHol/qfield-geomorless/v0.2.1/geom-less.svg",
+   "version": "0.2.1",
+   "download": "https://github.com/TyHol/qfield-geomorless/releases/download/v0.2.1/qfield-geomorless.zip",
+   "homepage": "https://github.com/TyHol/qfield-geomorless",
+   "release": "v0.2.1",
+   "released": "2026-12-22",
+   "stars": 0,
+   "repository": "TyHol/qfield-geomorless"
+  },
+  {
+   "uuid": "Github-Downloader",
+   "name": "Github Downloader",
+   "description": "Store your project on github and download it or download/update plugins.",
+   "author": "woups",
+   "icon": "https://raw.githubusercontent.com/woupss/Github-Downloader/v0.7/icon.svg",
+   "version": "0.7",
+   "download": "https://github.com/woupss/Github-Downloader/releases/download/v0.7/Github-Downloader.zip",
+   "homepage": "https://github.com/woupss/Github-Downloader",
+   "release": "v0.7",
+   "released": "2026-04-11",
+   "stars": 2,
+   "repository": "woupss/Github-Downloader"
+  },
+  {
+   "uuid": "GPX_appender_QField",
+   "name": "GPX Appender QField",
+   "description": "Import GPX, KML/KMZ, GeoJSON, CSV, GeoPackage, Shapefile and MapInfo files into project layers, and export layers to the same formats. Includes field mapping, elevation and sending features without signal by QR code or Quick Share.",
+   "author": "TYHOL",
+   "icon": "https://raw.githubusercontent.com/TyHol/GPX_appender_QField/v0.6.0/icon.svg",
+   "version": "0.6.0",
+   "download": "https://github.com/TyHol/GPX_appender_QField/releases/download/v0.6.0/GPX_appender_QField.zip",
+   "homepage": "https://github.com/TyHol/GPX_appender_QField",
+   "release": "v0.6.0",
+   "released": "2026-12-23",
+   "stars": 0,
+   "repository": "TyHol/GPX_appender_QField"
+  },
+  {
+   "uuid": "Qfield_search_Irish_UK_Grid",
+   "name": "Grid_Searchbar",
+   "description": "Integrates IG UK GRID results into the search bar through 'grid' prefix",
+   "author": "Tyhol",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/Qfield_search_Irish_UK_Grid.svg",
+   "version": "1.0.1",
+   "download": "https://github.com/TyHol/Qfield_search_Irish_UK_Grid/releases/download/v1.0.1/Qfield_search_Irish_UK_Grid.zip",
+   "homepage": "https://github.com/TyHol/Qfield_search_Irish_UK_Grid",
+   "release": "v1.0.1",
+   "released": "2025-03-21",
+   "stars": 0,
+   "repository": "TyHol/Qfield_search_Irish_UK_Grid"
+  },
+  {
+   "uuid": "qfield-image-based-feature-creation-plugin",
+   "name": "Image Feature Creator",
+   "description": "Creating Features by EXIF coordinates",
+   "author": "Daniel Seisenbacher",
+   "icon": "https://raw.githubusercontent.com/danielseisenbacher/qfield-image-based-feature-creation/latest/icon.svg",
+   "version": "1.1",
+   "download": "https://github.com/danielseisenbacher/qfield-image-based-feature-creation/releases/download/latest/qfield-image-based-feature-creation-plugin.zip",
+   "homepage": "https://github.com/danielseisenbacher/qfield-image-based-feature-creation",
+   "release": "latest",
+   "released": "2025-07-25",
+   "stars": 0,
+   "repository": "danielseisenbacher/qfield-image-based-feature-creation"
+  },
+  {
+   "uuid": "qfield-menu-customizer",
+   "name": "Menu Customizer",
+   "description": "Choose which entries appear in QField's menus, including field menus, and which map buttons, editing tools and plugin buttons show. Hide what you never use, with profiles and per-project choices.",
+   "author": "TyHol",
+   "icon": "https://raw.githubusercontent.com/TyHol/qfield-menu-customizer/v0.4/icon.svg",
+   "version": "0.4",
+   "download": "https://github.com/TyHol/qfield-menu-customizer/releases/download/v0.4/qfield-menu-customizer-v0.4.zip",
+   "homepage": "https://github.com/TyHol/qfield-menu-customizer",
+   "release": "v0.4",
+   "released": "2026-12-22",
+   "stars": 0,
+   "repository": "TyHol/qfield-menu-customizer"
+  },
+  {
+   "uuid": "otmf-2LT-Hyakutaro-patch-1",
+   "name": "OTMF plugin",
+   "description": "One Tap Multi Feature plugin",
+   "author": "Matteo Fantozzi",
+   "icon": "https://raw.githubusercontent.com/2LT-Hyakutaro/otmf/v0.1/icon.svg",
+   "version": "0.1",
+   "download": "https://github.com/2LT-Hyakutaro/otmf/releases/download/v0.1/otmf.zip",
+   "homepage": "https://github.com/2LT-Hyakutaro/otmf",
+   "release": "v0.1",
+   "released": "2026-04-15",
+   "stars": 0,
+   "repository": "2LT-Hyakutaro/otmf"
+  },
+  {
+   "uuid": "package-4-mule",
+   "name": "Package 4 Mule",
+   "description": "Package your local changes and attachments while in offline areas within QField for mules to relay them back to QFieldCloud",
+   "author": "OPENGIS.ch",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/package-4-mule.svg",
+   "version": "0.7",
+   "download": "https://github.com/nirvn/package-4-mule/releases/download/v0.7/package-4-mule-v0.7.zip",
+   "homepage": "https://github.com/nirvn/package-4-mule",
+   "release": "v0.7",
+   "released": "2026-12-19",
+   "stars": 0,
+   "repository": "nirvn/package-4-mule"
+  },
+  {
+   "uuid": "Qfield-Past-Geometry-Plugin.zip",
+   "name": "Past Geometry",
+   "description": "Past geometry in current vector layer.",
+   "author": "Quentin Savoye",
+   "icon": "https://raw.githubusercontent.com/qsavoye/Qfield-Past-Geometry-Plugin/1.1/icon.svg",
+   "version": "1.1",
+   "download": "https://github.com/qsavoye/Qfield-Past-Geometry-Plugin/releases/download/1.1/Qfield-Past-Geometry-Plugin.zip.zip",
+   "homepage": "https://github.com/qsavoye/Qfield-Past-Geometry-Plugin",
+   "release": "1.1",
+   "released": "2024-07-09",
+   "stars": 1,
+   "repository": "qsavoye/Qfield-Past-Geometry-Plugin"
+  },
+  {
+   "uuid": "pen-sketch",
+   "name": "Pen Sketch",
+   "description": "Draw points / lines / polygons with a pen or finger and save them without the attribute form. ペンで描いた点・線・面を、属性フォームなしでそのまま地物として保存します。値マップの種別選択と範囲選択もできます。",
+   "author": "motohirooya",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/pen-sketch.svg",
+   "version": "1.47",
+   "download": "https://github.com/motohirooya/PenSketch/releases/download/PenSketch_v1.47/pen-sketch.zip",
+   "homepage": "https://github.com/motohirooya/PenSketch",
+   "release": "PenSketch_v1.47",
+   "released": "2026-12-26",
+   "stars": 0,
+   "repository": "motohirooya/PenSketch"
+  },
+  {
+   "uuid": "qfield-photon-locator-0.1.0",
+   "name": "Photon Search",
+   "description": "Integrates Photon results into the search bar through the pho prefix",
+   "author": "Oslandia",
+   "icon": "https://raw.githubusercontent.com/jmkerloch/qfield-photon-locator/0.1.0/icon.png",
+   "version": "1.0",
+   "download": "https://github.com/jmkerloch/qfield-photon-locator/releases/download/0.1.0/qfield-photon-locator-0.1.0.zip",
+   "homepage": "https://github.com/jmkerloch/qfield-photon-locator",
+   "release": "0.1.0",
+   "released": "2026-03-19",
+   "stars": 1,
+   "repository": "jmkerloch/qfield-photon-locator"
+  },
+  {
+   "uuid": "QField_plugin_toolbox",
+   "name": "Plugin Toolbox",
+   "description": "Send installed plugins to people nearby by Quick Share or a QR code, install plugins from a zip without signal, check for updates, and browse and install plugins on GitHub tagged qfield-plugin.",
+   "author": "TYHOL",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/v0.5.2/icon.svg",
+   "version": "0.5.2",
+   "download": "https://github.com/TyHol/QField_plugin_toolbox/releases/download/v0.5.2/QField_plugin_toolbox.zip",
+   "homepage": "https://github.com/TyHol/QField_plugin_toolbox",
+   "release": "v0.5.2",
+   "released": "2026-12-24",
+   "stars": 0,
+   "repository": "TyHol/QField_plugin_toolbox"
+  },
+  {
+   "uuid": "qfield-pluginsbox",
+   "name": "PluginsBox",
+   "description": "One plugin for many plugins",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-pluginsbox/v1.8/icon.svg",
+   "version": "1.8",
+   "download": "https://github.com/woupss/qfield-pluginsbox/releases/download/v1.8/qfield-pluginsbox.zip",
+   "homepage": "https://github.com/woupss/qfield-pluginsbox",
+   "release": "v1.8",
+   "released": "2026-07-19",
+   "stars": 1,
+   "repository": "woupss/qfield-pluginsbox"
+  },
+  {
+   "uuid": "qfchat",
+   "name": "QfChat",
+   "description": "Let's chat with your fellow GIS mates in the field!",
+   "author": "OPENGIS.ch x Geotribu",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_plugin_toolbox/plugin-index/icons/qfchat.svg",
+   "version": "1.8",
+   "download": "https://github.com/geotribu/qchat-qfield-plugin/releases/download/1.8/qfchat-1.8.zip",
+   "homepage": "https://github.com/geotribu/qchat-qfield-plugin",
+   "release": "1.8",
+   "released": "2026-11-22",
+   "stars": 5,
+   "repository": "geotribu/qchat-qfield-plugin"
+  },
+  {
+   "uuid": "QField_air_traffic",
+   "name": "QField Air Traffic",
+   "description": "Live aircraft overlay from free ADS-B data: your own list of aircraft (default: Irish Coast Guard helicopters), all aircraft, or filtered ones in the map view. Tap one for its track. Not for operational use.",
+   "author": "Tyhol",
+   "icon": "https://raw.githubusercontent.com/TyHol/QField_air_traffic/v0.2.2/icon.svg",
+   "version": "0.2.2",
+   "download": "https://github.com/TyHol/QField_air_traffic/releases/download/v0.2.2/QField_air_traffic-v0.2.2.zip",
+   "homepage": "https://github.com/TyHol/QField_air_traffic",
+   "release": "v0.2.2",
+   "released": "2026-12-24",
+   "stars": 0,
+   "repository": "TyHol/QField_air_traffic"
+  },
+  {
+   "uuid": "qfield-plugin-update",
+   "name": "QField Plugin Update",
+   "description": "Update a chosen QField plugin or install a plugin from url.",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-plugin-update/v0.5/icon.svg",
+   "version": "0.5",
+   "download": "https://github.com/woupss/qfield-plugin-update/releases/download/v0.5/qfield-plugin-update.zip",
+   "homepage": "https://github.com/woupss/qfield-plugin-update",
+   "release": "v0.5",
+   "released": "2026-01-11",
+   "stars": 0,
+   "repository": "woupss/qfield-plugin-update"
+  },
+  {
+   "uuid": "QField4OBM",
+   "name": "QField4OBM",
+   "description": "This plugin creates connection between QField and an OpenBioMaps Server",
+   "author": "Attila Ferenc",
+   "icon": "https://raw.githubusercontent.com/ferenc-attila/qfield4obm/v0.1.1/obm_icon.png",
+   "version": "0.1.1",
+   "download": "https://github.com/ferenc-attila/qfield4obm/releases/download/v0.1.1/QField4OBM-0.1.1.zip",
+   "homepage": "https://github.com/ferenc-attila/qfield4obm",
+   "release": "v0.1.1",
+   "released": "2026-05-10",
+   "stars": 0,
+   "repository": "ferenc-attila/qfield4obm"
+  },
+  {
+   "uuid": "random_pointcaster_plugin",
+   "name": "Random Pointcaster Plugin",
+   "description": "Generate pseudo-random points along selected lines or inside selected polygons, or within the visible map extent if nothing is selected.",
+   "author": "Nico Tripcevich",
+   "icon": "https://raw.githubusercontent.com/ntrip6/random_pointcaster_plugin/v1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/ntrip6/random_pointcaster_plugin/releases/download/v1.0/random_pointcaster_plugin-1.0.zip",
+   "homepage": "https://github.com/ntrip6/random_pointcaster_plugin",
+   "release": "v1.0",
+   "released": "2026-12-02",
+   "stars": 0,
+   "repository": "ntrip6/random_pointcaster_plugin"
+  },
+  {
+   "uuid": "qfield-ban-locator",
+   "name": "Recherche d'adresse BAN",
+   "description": "Intègre une recherche d'adresse basée sur la Base Adresse Nationale(BAN) dans la barre de recherche",
+   "author": "Clément Zitouni, Eurométropole de Strasbourg",
+   "icon": "https://raw.githubusercontent.com/Ville-Eurometropole-Strasbourg/qfield-ban-locator/1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/Ville-Eurometropole-Strasbourg/qfield-ban-locator/releases/download/1.0/qfield-ban-locator.zip",
+   "homepage": "https://github.com/Ville-Eurometropole-Strasbourg/qfield-ban-locator",
+   "release": "1.0",
+   "released": "2026-02-26",
+   "stars": 1,
+   "repository": "Ville-Eurometropole-Strasbourg/qfield-ban-locator"
+  },
+  {
+   "uuid": "qfield-scale-ratio-display-main",
+   "name": "Scale ratio display",
+   "description": "Displays map scale as 1 : scale text instead of scale bar (e.g., 1:500). Original image number-1.png by Rahul Kaklotar",
+   "author": "Anne B. Nilsen, nibio.no",
+   "icon": "https://raw.githubusercontent.com/9ls1/qfield-scale-ratio-display/v3.0/scale.svg",
+   "version": "3.0",
+   "download": "https://github.com/9ls1/qfield-scale-ratio-display/releases/download/v3.0/qfield-scale-ratio-display-v3.0.zip",
+   "homepage": "https://github.com/9ls1/qfield-scale-ratio-display",
+   "release": "v3.0",
+   "released": "2026-06-13",
+   "stars": 5,
+   "repository": "9ls1/qfield-scale-ratio-display"
+  },
+  {
+   "uuid": "qfield-theme-position-color",
+   "name": "Theme Position color",
+   "description": "Change the color of the position icon",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-theme-position-color/v0.5/icon.svg",
+   "version": "0.5",
+   "download": "https://github.com/woupss/qfield-theme-position-color/releases/download/v0.5/qfield-theme-position-color.zip",
+   "homepage": "https://github.com/woupss/qfield-theme-position-color",
+   "release": "v0.5",
+   "released": "2026-04-04",
+   "stars": 1,
+   "repository": "woupss/qfield-theme-position-color"
+  },
+  {
+   "uuid": "qfield-traccar",
+   "name": "Traccar",
+   "description": "Keep track of devices registered on Traccar servers",
+   "author": "OPENGIS.ch",
+   "icon": "https://raw.githubusercontent.com/opengisch/qfield-traccar/v1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/opengisch/qfield-traccar/releases/download/v1.0/qfield-traccar-v1.0.zip",
+   "homepage": "https://github.com/opengisch/qfield-traccar",
+   "release": "v1.0",
+   "released": "2026-10-02",
+   "stars": 1,
+   "repository": "opengisch/qfield-traccar"
+  },
+  {
+   "uuid": "traccar_qfield",
+   "name": "Traccar Live",
+   "description": "Display and save points and tracks from Traccar (unofficial, not affiliated with Traccar)",
+   "author": "TyHol",
+   "icon": "https://avatars.githubusercontent.com/u/96470691?v=4&s=64",
+   "version": "0.9.1",
+   "download": "https://github.com/TyHol/Traccar_QField/releases/download/v0.9.1/traccar_qfield-v0.9.1.zip",
+   "homepage": "https://github.com/TyHol/Traccar_QField",
+   "release": "v0.9.1",
+   "released": "2026-12-23",
+   "stars": 0,
+   "repository": "TyHol/Traccar_QField"
+  },
+  {
+   "uuid": "TrackedFeatureMarker",
+   "name": "TrackedFeatureMarker",
+   "description": "A plugin which sets an attribute field to true when a feature is created via tracking",
+   "author": "Daniel Seisenbacher",
+   "icon": "https://avatars.githubusercontent.com/u/155956496?v=4&s=64",
+   "version": "1.0",
+   "download": "https://github.com/danielseisenbacher/TrackedFeatureMarker/releases/download/latest/TrackedFeatureMarker.zip",
+   "homepage": "https://github.com/danielseisenbacher/TrackedFeatureMarker",
+   "release": "latest",
+   "released": "2025-12-21",
+   "stars": 0,
+   "repository": "danielseisenbacher/TrackedFeatureMarker"
+  },
+  {
+   "uuid": "QField_Two_Point_Bearing",
+   "name": "Two-tap bearing tool",
+   "description": "A plugin which allows the creation of point features by setting a start (point) locaiton, and a direction from the second/end point. The bearing is set to an attribute of choice (Direction as default)",
+   "author": "David Caplin",
+   "icon": "https://raw.githubusercontent.com/Skipper-is/QField_Two_Point_Bearing/v1.0/icon.svg",
+   "version": "1.0",
+   "download": "https://github.com/Skipper-is/QField_Two_Point_Bearing/releases/download/v1.0/QField_Two_Point_Bearing.zip",
+   "homepage": "https://github.com/Skipper-is/QField_Two_Point_Bearing",
+   "release": "v1.0",
+   "released": "2026-02-06",
+   "stars": 1,
+   "repository": "Skipper-is/QField_Two_Point_Bearing"
+  },
+  {
+   "uuid": "qfield-update-qgz-project",
+   "name": "UpdatefromURL",
+   "description": "Update your .qgz project from URL",
+   "author": "woupss",
+   "icon": "https://raw.githubusercontent.com/woupss/qfield-update-qgz-project/v0.3/icon.svg",
+   "version": "0.3",
+   "download": "https://github.com/woupss/qfield-update-qgz-project/releases/download/v0.3/qfield-update-qgz-project.zip",
+   "homepage": "https://github.com/woupss/qfield-update-qgz-project",
+   "release": "v0.3",
+   "released": "2026-01-11",
+   "stars": 1,
+   "repository": "woupss/qfield-update-qgz-project"
+  }
+ ],
+ "skipped": [
+  {
+   "repository": "Amphibitus/UpdatefromPostgis",
+   "reason": "no release"
+  },
+  {
+   "repository": "AntoElCrackito/DMS_DDM_and_Lamber93_toolkit",
+   "reason": "its latest release (1.1) has no zip"
+  },
+  {
+   "repository": "coastalrocket/quick_capture",
+   "reason": "its latest release (v1.0.10) has no zip"
+  },
+  {
+   "repository": "FeelGood-GeoSolutions/FeelGood-Pulse",
+   "reason": "no release"
+  },
+  {
+   "repository": "gacarrillor/qfield-plugin-reloader",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "gounux/qfield-plugin-templater",
+   "reason": "no release"
+  },
+  {
+   "repository": "HeatherHillers/qfield_vegetation_monitoring",
+   "reason": "no release"
+  },
+  {
+   "repository": "Hollul/qfield-next-stop-bvg",
+   "reason": "no release"
+  },
+  {
+   "repository": "Joonalai/qfield-dev-tools",
+   "reason": "no release"
+  },
+  {
+   "repository": "liviumatenco/Qfield-Structural-Geology-Calculator",
+   "reason": "its latest release (v1.0) has no zip"
+  },
+  {
+   "repository": "mbernasocchi/qfield-ask-ai",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "mbernasocchi/qfield-layer-loader",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "meyerlor/qfield-batch-children",
+   "reason": "no release"
+  },
+  {
+   "repository": "opengisch/qfield-geomapfish-locator",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "opengisch/qfield-nominatim-locator",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "opengisch/qfield-osrm",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "opengisch/qfield-snap",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "opengisch/qfield-template-plugin",
+   "reason": "no release"
+  },
+  {
+   "repository": "opengisch/qfield-weather-forecast",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "paul-carteron/qfield-quicke",
+   "reason": "its latest release (v.1.0.2) has no zip"
+  },
+  {
+   "repository": "SeqLaz/vocalpoint-qfield-plugin",
+   "reason": "in QField's own plugin list"
+  },
+  {
+   "repository": "zackmeuth/QField-Plant-Collection-Tool",
+   "reason": "its latest release (v1.0.0) has no zip"
+  }
+ ]
+}
