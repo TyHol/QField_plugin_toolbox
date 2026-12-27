@@ -1332,12 +1332,16 @@ Item {
         property string pid: ""
         property string pname: ""
 
-        Label {
+        Column {
             width: uninstallDialog.availableWidth
-            text: qsTr("Uninstall %1? Its settings stay in QField, so they come back if it is installed again.").arg(uninstallDialog.pname)
-            font: Theme.defaultFont
-            color: Theme.mainTextColor
-            wrapMode: Text.WordWrap
+
+            Label {
+                width: parent.width
+                text: qsTr("Uninstall %1? Its settings stay in QField, so they come back if it is installed again.").arg(uninstallDialog.pname)
+                font: Theme.defaultFont
+                color: Theme.mainTextColor
+                wrapMode: Text.WordWrap
+            }
         }
 
         onAccepted: plugin.uninstallPlugin(pid)
